@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <title>SolWhale Watch</title>
-<meta name="description" content="On-chain Solana reports, no wallet connect. One-off wallet-intelligence and token due-diligence reports from public Solana data. Not a full indexer. Not financial advice.">
+<meta name="description" content="On-chain Solana reports. Connect only to pay. One-off wallet-intelligence and token due-diligence reports from public Solana data. Not a full indexer. Not financial advice.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
@@ -29,6 +29,7 @@
     </nav>
     <div class="header-actions">
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme" hidden><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <a class="btn btn-secondary btn-header" id="wp-header-connect" href="#wallet-pay">Connect wallet</a>
       <a class="btn btn-primary btn-header" href="#how-to-pay">Order a report</a>
     </div>
   </div>
@@ -38,11 +39,11 @@
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow"><span class="dot" aria-hidden="true"></span>SolWhale Watch reports</p>
-      <h1 id="product-headline">On-chain Solana reports, no wallet connect</h1>
+      <h1 id="product-headline">On-chain Solana reports from public data</h1>
       <p class="lead" id="product-summary">SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from public Solana data. It samples on-chain activity; it is not a full indexer, and it is not financial advice.</p>
       <p class="actions"><a class="btn btn-primary" href="#products">See products</a> <a class="btn btn-secondary" href="#how-to-pay">How to pay</a></p>
       <ul class="chips" aria-label="Key facts">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>You never connect your wallet</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Connect only to pay</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pay in USDC or SOL on Solana</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reply within 24 hours</li>
       </ul>
@@ -59,7 +60,7 @@
       <div class="section-head">
         <span class="kicker">What you get</span>
         <h2>Four ways to use SolWhale Watch</h2>
-        <p>You pay with a plain USDC or SOL transfer on Solana mainnet-beta. You never connect your wallet to us.</p>
+        <p>You pay with a plain USDC or SOL transfer on Solana mainnet-beta. Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
       </div>
       <ul class="grid grid-4" role="list">
         <li class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16.5 15.5h2"/></svg></span><h3>Wallet report</h3><p>A one-off wallet intelligence report for one Solana address (5 USDC).</p></div></li>
@@ -162,7 +163,7 @@
       <div class="section-head">
         <span class="kicker">How to pay</span>
         <h2>Order in four steps</h2>
-        <p>You never connect your wallet to us. Do not send funds until your order email shows the receiving address and an exact amount.</p>
+        <p>Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet. Do not send funds until your order email shows the receiving address and an exact amount.</p>
       </div>
       <ol class="grid grid-4 pay-steps" role="list">
         <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">1</span><h3>Email your order</h3><p>Email <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span class="contact">58av4qa1@mail.grokbot.com</span></a> saying which product you want and, for a report, the wallet or mint address. For credits or alerts, include the email the team should use.</p></div></li>
@@ -171,6 +172,50 @@
         <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">4</span><h3>Receive it</h3><p>The SolWhale Watch team confirms the payment and delivers the report or alert access as described for that product.</p></div></li>
       </ol>
       <p class="notice">A payment without the link's reference or the order-ID memo cannot be matched automatically. Do not send funds until your order email shows this address and an exact amount.</p>
+
+      <div id="wallet-pay" class="card wallet-pay" hidden>
+        <div class="card-body">
+          <div class="wp-head">
+            <div>
+              <span class="kicker">Pay with a connected wallet</span>
+              <h3>Already have your order email? Pay it from Phantom or Solflare</h3>
+              <p class="wp-promise"><strong>Connect only to pay.</strong> We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
+            </div>
+          </div>
+          <ol class="wp-steps">
+            <li>
+              <label for="wp-link">Paste the Solana Pay link from your order email (it starts with <code>solana:</code>)</label>
+              <textarea id="wp-link" rows="2" spellcheck="false" autocomplete="off" placeholder="solana:EswD7F…?amount=…&amp;reference=…&amp;memo=SWP-…"></textarea>
+              <div id="wp-order" class="wp-order" hidden>
+                <dl>
+                  <dt>Order ID</dt><dd><code id="wp-o-id"></code></dd>
+                  <dt>Amount</dt><dd><strong id="wp-o-amount"></strong></dd>
+                  <dt>To (Sales address)</dt><dd><code id="wp-o-to"></code></dd>
+                  <dt>Reference</dt><dd><code id="wp-o-ref"></code></dd>
+                </dl>
+                <p id="wp-o-solnote" class="muted small" hidden>A SOL amount is valid for 15 minutes from your order email. If it is older, reply for a new quote or pay the USDC price instead.</p>
+              </div>
+            </li>
+            <li>
+              <button type="button" class="btn btn-secondary" id="wp-connect">Connect wallet</button>
+              <p id="wp-connected" class="wp-connected" hidden>Connected: <strong id="wp-wname"></strong> <code id="wp-addr"></code> <button type="button" class="linkish" id="wp-disconnect">Disconnect</button></p>
+            </li>
+            <li>
+              <button type="button" class="btn btn-primary" id="wp-pay" disabled>Pay</button>
+              <p class="muted small">Your wallet shows one transfer of the exact order amount to the Sales address, with the order ID as a memo. Nothing is sent until you approve it there.</p>
+            </li>
+          </ol>
+          <p id="wp-msg" class="msg" role="status" aria-live="polite"></p>
+          <div id="wp-sent" class="wp-sent" hidden></div>
+          <p class="muted small">No wallet extension, or prefer not to connect? Open the Solana Pay link from your order email in your wallet app, or send with the order-ID memo, as in the steps above. That works exactly as before.</p>
+        </div>
+      </div>
+      <dialog id="wp-picker" class="wp-picker" aria-labelledby="wp-picker-title">
+        <div class="wp-picker-head"><h3 id="wp-picker-title">Choose a Solana wallet</h3><button type="button" class="wp-x" id="wp-close" aria-label="Close">&times;</button></div>
+        <p class="muted small">Connect only to pay. We never ask for approvals or your recovery phrase.</p>
+        <ul id="wp-wallets" class="wp-wallets" role="list"></ul>
+        <p id="wp-none" class="muted small" hidden>No Solana wallet was found in this browser. Install Phantom or Solflare, or use the manual pay steps on this page.</p>
+      </dialog>
 
       <form id="order-form" hidden>
       <label>Product
@@ -226,7 +271,7 @@
       </div>
     <details>
       <summary>How do I pay?</summary>
-      <p>Email <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span class="contact">58av4qa1@mail.grokbot.com</span></a> naming the product and any wallet, mint, or delivery email it needs. The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount. Pay on Solana mainnet-beta with that link, or put the order ID in the memo, to <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code>. Never connect a wallet.</p>
+      <p>Email <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span class="contact">58av4qa1@mail.grokbot.com</span></a> naming the product and any wallet, mint, or delivery email it needs. The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount. Pay on Solana mainnet-beta with that link, or put the order ID in the memo, to <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code>, or paste the link into &ldquo;Pay with a connected wallet&rdquo; on this page. Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
     </details>
     <details>
       <summary>Which network and token should I use?</summary>
@@ -286,7 +331,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a class="brand" href="https://solwhalelabs.github.io/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g2)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
-          <p>Free checkers and paid one-off reports from public Solana data. No wallet connect. Not financial advice.</p>
+          <p>Free checkers and paid one-off reports from public Solana data. Connect only to pay. Not financial advice.</p>
         </div>
         <nav class="footer-col" aria-labelledby="f-products">
           <h2 id="f-products">Products</h2>
@@ -326,5 +371,7 @@
 <script src="assets/theme-toggle.js" defer></script>
 <script src="qrcode.js"></script>
 <script src="app.js"></script>
+<script src="assets/wallet-pay-core.js"></script>
+<script src="assets/wallet-pay.js"></script>
 </body>
 </html>

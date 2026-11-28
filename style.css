@@ -331,3 +331,45 @@ dt { font-weight: 600; margin-top: var(--s-2); } dd { margin: 2px 0 0; }
 @media (max-width: 480px) { #o-qr.qr { width: 100%; max-width: 260px; height: auto; aspect-ratio: 1; } .product-head { flex-direction: column; gap: var(--s-1); } }
 .section-tight { padding: var(--s-7) 0; }
 .section-tight .section-head { margin-bottom: 0; }
+
+/* ---- Pay with a connected wallet (assets/wallet-pay.js) ---- */
+.wallet-pay { margin: var(--s-6) 0; border-color: var(--line-strong); background: linear-gradient(180deg, var(--purple-soft), var(--surface) 140px); }
+.wallet-pay:hover { transform: none; }
+.wallet-pay .card-body { padding: var(--s-6); }
+.wallet-pay h3 { font-size: var(--fs-xl); margin: 0 0 var(--s-2); }
+.wp-promise { background: var(--ok-bg); border: 1px solid var(--ok-line); border-radius: var(--radius); padding: var(--s-3) var(--s-4); margin: var(--s-3) 0 var(--s-5); }
+.wp-steps { list-style: none; counter-reset: wp; padding: 0; margin: 0; display: grid; gap: var(--s-5); }
+.wp-steps > li { counter-increment: wp; position: relative; padding-left: 44px; }
+.wp-steps > li::before { content: counter(wp); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-weight: 800; display: grid; place-items: center; font-size: var(--fs-sm); }
+.wp-steps label { display: block; font-weight: 600; margin-bottom: var(--s-2); }
+.wp-steps textarea { width: 100%; box-sizing: border-box; font: var(--fs-sm)/1.4 var(--mono); padding: var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); resize: vertical; }
+.wp-steps textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.wp-order { margin-top: var(--s-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s-3) var(--s-4); }
+.wp-order dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--s-2) var(--s-4); margin: 0; }
+.wp-order dt { color: var(--muted); font-size: var(--fs-sm); }
+.wp-order dd { margin: 0; overflow-wrap: anywhere; }
+.wp-connected { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.linkish { background: none; border: 0; padding: 0; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+#wp-pay[disabled] { opacity: .55; cursor: not-allowed; }
+.msg.ok { color: var(--accent); }
+.wp-sent { margin-top: var(--s-3); background: var(--ok-bg); border: 1px solid var(--ok-line); border-radius: var(--radius); padding: var(--s-3) var(--s-4); overflow-wrap: anywhere; }
+.wp-sent p { margin: var(--s-1) 0; }
+.wp-picker { border: 1px solid var(--line-strong); border-radius: var(--radius-lg); padding: var(--s-5); width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); }
+.wp-picker::backdrop { background: rgba(11,16,32,.55); }
+.wp-picker-head { display: flex; justify-content: space-between; align-items: center; }
+.wp-picker-head h3 { margin: 0; font-size: var(--fs-lg); }
+.wp-x { background: none; border: 0; font-size: 1.6rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.wp-wallets { list-style: none; padding: 0; margin: var(--s-4) 0 0; display: grid; gap: var(--s-2); }
+.wp-wallet { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.wp-wallet:hover:not([disabled]) { border-color: var(--primary); }
+.wp-wallet[disabled] { opacity: .7; cursor: not-allowed; }
+.wp-wallet img, .wp-wallet-ph { width: 28px; height: 28px; border-radius: 8px; }
+.wp-wallet-ph { display: grid; place-items: center; background: var(--purple-soft); }
+.wp-wallet-note { flex-basis: 100%; font-weight: 400; font-size: var(--fs-xs); color: var(--muted); }
+@media (max-width: 640px) {
+  .wallet-pay .card-body { padding: var(--s-5); }
+  .wp-steps > li { padding-left: 38px; }
+  .wp-order dl { grid-template-columns: 1fr; gap: 2px; }
+  .wp-order dd { margin-bottom: var(--s-2); }
+}
+@media (max-width: 600px) { .header-actions #wp-header-connect { display: none; } }

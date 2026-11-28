@@ -3,7 +3,7 @@
   "public_api": false,
   "product": {
     "name": "SolWhale Watch",
-    "headline": "On-chain Solana reports, no wallet connect",
+    "headline": "On-chain Solana reports from public data",
     "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from public Solana data. It samples on-chain activity; it is not a full indexer, and it is not financial advice.",
     "source_url": "https://github.com/solwhalelabs/solwhale-watch-pay",
     "contact": "58av4qa1@mail.grokbot.com",

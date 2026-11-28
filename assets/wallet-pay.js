@@ -1,0 +1,288 @@
+/*! SolWhale Watch "Connect only to pay" UI v1.0.0 (MIT, SolWhale Labs). No third-party code, no CDN.
+ *
+ * What this file does with a wallet, and nothing else:
+ *   Solana (Wallet Standard): standard:connect, then solana:signAndSendTransaction
+ *     (or solana:signTransaction + our own sendTransaction RPC call if the wallet has no signAndSend),
+ *     and standard:disconnect when you press Disconnect.
+ *   Phantom legacy fallback (window.phantom.solana): connect(), request("signAndSendTransaction").
+ *   The only transaction it builds is your own payment for an order (see wallet-pay-core.js), to the
+ *   approved Sales address, which you approve in your wallet.
+ * It never calls signMessage, signTypedData, approve, permit or setApprovalForAll, and it stores
+ * nothing (no localStorage, sessionStorage, cookies or IndexedDB). The manual pay/QR steps in
+ * app.js are untouched and stay the fallback.
+ */
+(function () {
+  "use strict";
+  var C = window.SWLPayCore;
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $("wallet-pay");
+  if (!C || !root) return;
+
+  // EVM payments are built in wallet-pay-core.js but switched OFF here: the payment poller only
+  // watches Solana, so an EVM payment would not be credited to an order. Do not enable until it does.
+  var EVM_PAY_ENABLED = false;
+
+  var RPCS = {
+    "mainnet-beta": ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+    "devnet": ["https://api.devnet.solana.com"]
+  };
+
+  var cfg = null, req = null, wallets = [], sel = null, account = null, busy = false, paidOrders = {};
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function msg(text, kind) { var m = $("wp-msg"); m.textContent = text || ""; m.className = "msg" + (kind === "err" ? " err" : kind === "ok" ? " ok" : ""); }
+  function short(a) { return a ? a.slice(0, 4) + "…" + a.slice(-4) : ""; }
+
+  // ---- RPC (public endpoints, read calls plus sendTransaction only on the signTransaction path) ----
+  function rpcUrls() {
+    if (cfg.cluster === "localnet") {
+      // Local test validator only, reached through the test server on the same origin.
+      if (typeof cfg.rpc_url === "string" && /^\/[A-Za-z0-9_\-\/]*$/.test(cfg.rpc_url)) return [cfg.rpc_url];
+      throw new Error("localnet needs a same-origin rpc_url");
+    }
+    var u = RPCS[cfg.cluster]; if (!u) throw new Error("unsupported cluster"); return u;
+  }
+  function rpc(method, params) {
+    var urls = rpcUrls(), i = 0;
+    function attempt() {
+      var url = urls[i];
+      return fetch(url, { method: "POST", headers: { "content-type": "application/json" }, credentials: "omit",
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params }) })
+        .then(function (r) { if (!r.ok) throw new Error("rpc http " + r.status); return r.json(); })
+        .then(function (j) { if (j.error) { var e = new Error(j.error.message || "rpc error"); e.rpc = true; throw e; } return j.result; })
+        .catch(function (e) { if (!e.rpc && ++i < urls.length) return attempt(); throw e; });
+    }
+    return attempt();
+  }
+
+  // ---- Wallet Standard discovery ----
+  function isSolanaWallet(w) {
+    if (!w || !w.features || !w.features["standard:connect"]) return false;
+    var f = w.features["solana:signAndSendTransaction"] || w.features["solana:signTransaction"];
+    if (!f) return false;
+    var v = f.supportedTransactionVersions;
+    if (v && v.indexOf && v.indexOf("legacy") < 0) return false;
+    return (w.chains || []).some(function (c) { return String(c).indexOf("solana:") === 0; });
+  }
+  function register() {
+    for (var i = 0; i < arguments.length; i++) {
+      var w = arguments[i];
+      if (isSolanaWallet(w) && wallets.every(function (x) { return x.w !== w; })) wallets.push({ kind: "standard", name: String(w.name || "Wallet"), icon: w.icon, w: w });
+    }
+    renderPicker();
+    return function () {};
+  }
+  var wsApi = Object.freeze({ register: register });
+  window.addEventListener("wallet-standard:register-wallet", function (e) { try { e.detail(wsApi); } catch (_) {} });
+  try { window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: wsApi })); } catch (_) {}
+  try { var nw = navigator.wallets; if (nw && nw.forEach) nw.forEach(function (cb) { try { if (typeof cb === "function") cb(wsApi); } catch (_) {} }); } catch (_) {}
+
+  function legacyEntries() {
+    var out = [], has = function (n) { return wallets.some(function (x) { return x.name.toLowerCase().indexOf(n) >= 0; }); };
+    var ph = window.phantom && window.phantom.solana;
+    if (ph && ph.isPhantom && !has("phantom")) out.push({ kind: "phantom-legacy", name: "Phantom", icon: null, w: ph });
+    var sf = window.solflare;
+    if (sf && sf.isSolflare && !has("solflare")) out.push({ kind: "unsupported", name: "Solflare", icon: null, w: null,
+      note: "This Solflare version does not offer Wallet Standard. Update Solflare, or use the manual steps." });
+    return out;
+  }
+  function allWallets() { return wallets.concat(legacyEntries()); }
+
+  // ---- picker ----
+  function renderPicker() {
+    var list = $("wp-wallets"); if (!list) return;
+    list.textContent = "";
+    var ws = allWallets();
+    $("wp-none").hidden = ws.length > 0;
+    ws.forEach(function (x) {
+      var li = el("li"), b = el("button", "wp-wallet");
+      b.type = "button";
+      if (typeof x.icon === "string" && /^data:image\/(svg\+xml|png|webp|gif|jpeg);/.test(x.icon)) {
+        var img = el("img"); img.src = x.icon; img.alt = ""; img.width = 28; img.height = 28; b.appendChild(img);
+      } else { b.appendChild(el("span", "wp-wallet-ph", x.name.slice(0, 1))); }
+      b.appendChild(el("span", "wp-wallet-name", x.name));
+      if (x.kind === "unsupported") { b.disabled = true; b.appendChild(el("span", "wp-wallet-note", x.note)); }
+      else b.addEventListener("click", function () { connect(x); });
+      li.appendChild(b); list.appendChild(li);
+    });
+  }
+  function openPicker() {
+    renderPicker();
+    var d = $("wp-picker");
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
+  }
+  function closePicker() { var d = $("wp-picker"); if (d.close && d.open) d.close(); else d.removeAttribute("open"); }
+
+  // ---- connect / disconnect ----
+  function connect(x) {
+    closePicker(); msg("Waiting for your wallet…");
+    var p;
+    if (x.kind === "standard") {
+      p = x.w.features["standard:connect"].connect().then(function (res) {
+        var accts = (res && res.accounts) || x.w.accounts || [];
+        var chain = C.chainId(cfg);
+        var a = accts.filter(function (ac) { return !ac.chains || ac.chains.indexOf(chain) >= 0; })[0] || accts[0];
+        if (!a) throw new Error("the wallet returned no account");
+        return { address: a.address, acct: a };
+      });
+    } else if (x.kind === "phantom-legacy") {
+      p = x.w.connect().then(function (r) { return { address: String((r && r.publicKey) || x.w.publicKey), acct: null }; });
+    } else return;
+    p.then(function (a) {
+      if (!C.isPubkey(a.address)) throw new Error("the wallet returned an invalid address");
+      sel = x; account = a; renderState(); msg("Connected " + short(a.address) + ". Nothing is sent until you press Pay and approve it in your wallet.", "ok");
+    }).catch(function (e) { msg("Not connected: " + (e && e.message ? e.message : "request was declined"), "err"); });
+  }
+  function disconnect() {
+    var x = sel; sel = null; account = null; renderState(); msg("Disconnected.");
+    try {
+      if (x && x.kind === "standard" && x.w.features["standard:disconnect"]) x.w.features["standard:disconnect"].disconnect();
+      else if (x && x.kind === "phantom-legacy") x.w.disconnect();
+    } catch (_) {}
+  }
+
+  // ---- order link ----
+  function readLink() {
+    var v = $("wp-link").value;
+    req = null; $("wp-order").hidden = true;
+    if (!v.trim()) { renderState(); return; }
+    try {
+      req = C.parseSolanaPayLink(v, cfg);
+      $("wp-o-id").textContent = req.orderId;
+      $("wp-o-amount").textContent = req.amount + " " + req.currency;
+      $("wp-o-to").textContent = req.recipient;
+      $("wp-o-ref").textContent = req.reference || "(none; matched by the order-ID memo)";
+      $("wp-o-solnote").hidden = req.currency !== "SOL";
+      $("wp-order").hidden = false;
+      msg(paidOrders[req.orderId] ? "A payment for this order was already sent from this page." : "");
+    } catch (e) { msg(e.message, "err"); }
+    renderState();
+  }
+
+  function renderState() {
+    var connected = !!account;
+    $("wp-connect").hidden = connected;
+    $("wp-connected").hidden = !connected;
+    if (connected) { $("wp-addr").textContent = short(account.address); $("wp-wname").textContent = sel.name; }
+    var pay = $("wp-pay");
+    pay.disabled = !(connected && req && !busy && !paidOrders[req.orderId]);
+    pay.textContent = req ? "Pay " + req.amount + " " + req.currency : "Pay";
+  }
+
+  // ---- pay ----
+  function pay() {
+    if (!account || !req || busy) return;
+    if (paidOrders[req.orderId]) { msg("A payment for this order was already sent from this page.", "err"); return; }
+    busy = true; renderState(); msg("Preparing your payment…");
+    var ctx = { payer: account.address, req: req, cfg: cfg, recentBlockhash: null, recipientAtaExists: true };
+    var mint = req.currency === "USDC" ? C.expectedUsdcMint(cfg) : null;
+    var pre = Promise.resolve();
+    if (mint) {
+      pre = Promise.all([C.associatedTokenAddress(ctx.payer, mint), C.associatedTokenAddress(C.SALES_SOL, mint)]).then(function (a) {
+        return Promise.all([
+          rpc("getTokenAccountBalance", [a[0], { commitment: "confirmed" }]).catch(function () { return null; }),
+          rpc("getAccountInfo", [a[1], { encoding: "base64", commitment: "confirmed" }])
+        ]).then(function (r) {
+          var bal = r[0] && r[0].value ? BigInt(r[0].value.amount) : 0n;
+          if (bal < req.amountAtomic) throw new Error("this wallet does not hold " + req.amount + " USDC in its USDC token account");
+          ctx.recipientAtaExists = !!(r[1] && r[1].value);
+        });
+      });
+    }
+    pre.then(function () { return rpc("getLatestBlockhash", [{ commitment: "confirmed" }]); })
+      .then(function (bh) { ctx.recentBlockhash = bh.value.blockhash; return C.buildPaymentMessage(ctx); })
+      .then(function (m) {
+        // buildPaymentMessage has already re-decoded m and checked it against the allowlist.
+        msg("Approve the payment in " + sel.name + ". Check the amount and the recipient " + short(C.SALES_SOL) + ".");
+        return send(m, ctx);
+      })
+      .then(function (sig) {
+        paidOrders[req.orderId] = sig; showSent(sig);
+        return watch(sig);
+      })
+      .catch(function (e) { msg("Payment not sent: " + (e && e.message ? e.message : "declined"), "err"); })
+      .then(function () { busy = false; renderState(); });
+  }
+  function send(m, ctx) {
+    var x = sel, tx = C.serializeUnsigned(m);
+    if (x.kind === "standard") {
+      var chain = C.chainId(cfg), f = x.w.features;
+      if (f["solana:signAndSendTransaction"]) {
+        return f["solana:signAndSendTransaction"].signAndSendTransaction({ account: account.acct, chain: chain, transaction: tx })
+          .then(function (out) { var o = Array.isArray(out) ? out[0] : out; return C.b58encode(o.signature); });
+      }
+      return f["solana:signTransaction"].signTransaction({ account: account.acct, chain: chain, transaction: tx })
+        .then(function (out) {
+          var signed = (Array.isArray(out) ? out[0] : out).signedTransaction;
+          var parts = C.messageFromTx(signed);
+          return C.verifyPaymentMessage(parts.message, ctx, { allowComputeBudget: true }).then(function () {
+            var b64 = btoa(String.fromCharCode.apply(null, signed));
+            return rpc("sendTransaction", [b64, { encoding: "base64", preflightCommitment: "confirmed" }]);
+          });
+        });
+    }
+    if (x.kind === "phantom-legacy") {
+      return x.w.request({ method: "signAndSendTransaction", params: { message: C.b58encode(m) } })
+        .then(function (r) { return String(r.signature); });
+    }
+    return Promise.reject(new Error("unsupported wallet"));
+  }
+  function explorer(sig) {
+    if (cfg.cluster === "mainnet-beta") return "https://solscan.io/tx/" + sig;
+    if (cfg.cluster === "devnet") return "https://solscan.io/tx/" + sig + "?cluster=devnet";
+    return null;
+  }
+  function showSent(sig) {
+    var box = $("wp-sent"); box.hidden = false; box.textContent = "";
+    box.appendChild(el("p", null, "Payment sent for order " + req.orderId + "."));
+    var p = el("p", null, "Transaction: "), code = el("code", null, sig); p.appendChild(code); box.appendChild(p);
+    var url = explorer(sig);
+    if (url) { var a = el("a", null, "View on Solscan"); a.href = url; a.rel = "noopener"; a.target = "_blank"; box.appendChild(el("p")).appendChild(a); }
+    box.appendChild(el("p", "muted small", "The SolWhale Watch team confirms finalized payments and emails you. Keep this transaction ID and reply to your order email if you have a question."));
+    msg("Sent. Waiting for the network to confirm…", "ok");
+  }
+  function watch(sig) {
+    var n = 0;
+    return new Promise(function (resolve) {
+      (function tick() {
+        rpc("getSignatureStatuses", [[sig]]).then(function (r) {
+          var s = r && r.value && r.value[0];
+          if (s && s.err) { msg("The network reports this transaction failed. Nothing was paid; you can try again or use the manual steps.", "err"); delete paidOrders[req.orderId]; return resolve(); }
+          if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) { msg("Confirmed on-chain (" + s.confirmationStatus + ").", "ok"); return resolve(); }
+          if (++n > 30) { msg("Sent. Confirmation is taking a while; check the transaction link.", "ok"); return resolve(); }
+          setTimeout(tick, 2000);
+        }).catch(function () { if (++n > 30) return resolve(); setTimeout(tick, 2000); });
+      })();
+    });
+  }
+
+  // ---- EVM (disabled; kept for when the poller watches EVM) ----
+  if (EVM_PAY_ENABLED) {
+    // EIP-6963 discovery: window "eip6963:announceProvider" events after "eip6963:requestProvider".
+    // Methods used if enabled: eth_requestAccounts, eth_chainId, wallet_switchEthereumChain, eth_sendTransaction.
+    window.addEventListener("eip6963:announceProvider", function () {});
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+  }
+
+  // ---- init ----
+  function init(c) {
+    cfg = c;
+    try { C.assertSalesRecipient(cfg.recipient); C.chainId(cfg); if (cfg.cluster === "mainnet-beta") C.expectedUsdcMint(cfg); }
+    catch (e) { root.hidden = true; return; } // wrong recipient or cluster: no wallet button at all
+    root.hidden = false;
+    $("wp-connect").addEventListener("click", openPicker);
+    $("wp-close").addEventListener("click", closePicker);
+    $("wp-disconnect").addEventListener("click", disconnect);
+    $("wp-pay").addEventListener("click", pay);
+    $("wp-link").addEventListener("input", readLink);
+    var hc = $("wp-header-connect");
+    if (hc) hc.addEventListener("click", function () { setTimeout(openPicker, 350); });
+    var h = location.hash;
+    if (h.indexOf("#pay=") === 0) {
+      try { $("wp-link").value = decodeURIComponent(h.slice(5)); readLink(); root.scrollIntoView(); } catch (_) {}
+    }
+    renderState();
+  }
+  fetch("config.json", { credentials: "omit" }).then(function (r) { return r.json(); }).then(init)
+    .catch(function () { root.hidden = true; });
+})();
