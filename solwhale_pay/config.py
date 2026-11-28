@@ -20,7 +20,7 @@ SOL_DECIMALS = 9
 CURRENCIES = ("USDC", "SOL")
 DEFAULT_PAY_TO_FILE = ROOT / "config" / "pay_to.example.json"
 # Only this Sales account may receive payments. A wrong env path or leftover recipient must not start.
-APPROVED_SALES = "AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6"
+APPROVED_SALES = "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H"
 ALLOWED_RECIPIENTS = frozenset({APPROVED_SALES})
 
 

@@ -10,7 +10,7 @@
     "refund_policy": "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
   },
   "cluster": "mainnet-beta",
-  "recipient": "PAUSED",
+  "recipient": "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H",
   "usdc_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
   "tiers": [
     {
