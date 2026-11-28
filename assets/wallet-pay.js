@@ -27,7 +27,7 @@
     "devnet": ["https://api.devnet.solana.com"]
   };
 
-  var cfg = null, req = null, wallets = [], sel = null, account = null, busy = false, paidOrders = {};
+  var cfg = null, reqCfg = null, req = null, wallets = [], sel = null, account = null, busy = false, paidOrders = {};
   var solCheck = null, priceSeq = 0;   // SOL amount check against config tiers at the live SOL price
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -158,7 +158,7 @@
       : Promise.resolve(null); // test clusters have no Raydium pool: cap only, with the warning
     p.then(function (usd) {
       if (seq !== priceSeq || r !== req) return;
-      try { solCheck = C.matchSolTier(cfg, r.amountAtomic, usd); }
+      try { solCheck = C.matchSolTier(reqCfg || cfg, r.amountAtomic, usd); }
       catch (e) { solCheck = null; req = null; $("wp-order").hidden = true; msg(e.message, "err"); }
       renderState();
     });
@@ -168,7 +168,8 @@
     req = null; solCheck = null; priceSeq++; $("wp-order").hidden = true;
     if (!v.trim()) { renderState(); return; }
     try {
-      req = C.parseSolanaPayLink(v, cfg);
+      if (server !== true) reqCfg = null;
+      req = C.parseSolanaPayLink(v, reqCfg || cfg);
       req.server = server === true;
       $("wp-o-id").textContent = req.orderId;
       $("wp-o-amount").textContent = req.amount + " " + req.currency;
@@ -203,7 +204,7 @@
     if (!account || !req || busy) return;
     if (paidOrders[req.orderId]) { msg("A payment for this order was already sent from this page.", "err"); return; }
     busy = true; renderState(); msg("Preparing your payment…");
-    var ctx = { payer: account.address, req: req, cfg: cfg, recentBlockhash: null, recipientAtaExists: true, solCheck: solCheck };
+    var ctx = { payer: account.address, req: req, cfg: reqCfg || cfg, recentBlockhash: null, recipientAtaExists: true, solCheck: solCheck };
     var mint = req.currency === "USDC" ? C.expectedUsdcMint(cfg) : null;
     var pre = Promise.resolve();
     if (mint) {
@@ -313,14 +314,20 @@
     }
     renderState();
     ready = true;
-    if (pending) { var p = pending; pending = null; loadOrder(p); }
+    if (pending) { var p = pending; pending = null; loadOrder(p[0], p[1]); }
   }
   // Used by assets/order-form.js: load the payment request the order Worker returned. The link
   // goes through exactly the same checks as a pasted link (Sales recipient, USDC mint, order-ID
   // memo, this page's price list and caps, live SOL price band).
   var ready = false, pending = null;
-  function loadOrder(link) {
-    if (!ready) { pending = link; return; }
+  // quoted: { id, name, usdc } for a quoted product (Contract Check Custom). Allowed only when this
+  // page's config.json sets "allow_quoted": true; the price is still bounded by the page caps.
+  function loadOrder(link, quoted) {
+    if (!ready) { pending = [link, quoted]; return; }
+    reqCfg = null;
+    if (quoted && cfg.allow_quoted === true && typeof quoted.usdc === "string" && /^\d{1,4}\.\d{2}$/.test(quoted.usdc)) {
+      reqCfg = Object.assign({}, cfg, { tiers: (cfg.tiers || []).concat([{ id: String(quoted.id), name: String(quoted.name), prices: { USDC: quoted.usdc } }]) });
+    }
     $("wp-link").value = link; readLink(true);
   }
   window.SWLWalletPay = Object.freeze({ loadOrder: loadOrder });

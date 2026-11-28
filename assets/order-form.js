@@ -170,7 +170,7 @@
     if (wp && window.SWLWalletPay) {
       $("oc-wallet-slot").appendChild(wp);
       wp.classList.add("wp-server");
-      window.SWLWalletPay.loadOrder(o.solana_pay_url);
+      window.SWLWalletPay.loadOrder(o.solana_pay_url, opts && opts.quoted ? o.product : null);
       $("oc-fallback").open = false;
     } else {
       $("oc-fallback").open = true;    // no wallet flow on this page: the QR is the way to pay
