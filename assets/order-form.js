@@ -20,6 +20,11 @@
   var SALES = "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H";
   var USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
   var ORDER_ID_RE = /^SWP-[A-Z0-9]{8}$/;
+  // Base (EVM) USDC, optional and off until config.json says evm.enabled. Compared lowercase; the page refuses any other values.
+  var SALES_EVM = "0x672791c02ff009e8ba37a4c59ed9e2e0f67d201d";
+  var BASE_USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+  var BASE_CHAIN_ID = 8453, EVM_MAX_UNIQUE = 9999;
+  var EVM_ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
   var EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}$/;
 
   // API base: an https origin from the mount (default api.solwhalelabs.com).
@@ -65,6 +70,21 @@
     if (u.indexOf("@") >= 0) throw bad("bad link");
     return o;
   }
+
+  // Base order reply: recipient, token contract, chain and amount must match the constants above before anything is shown.
+  // priceAtomic: this product's list price in micro-USDC (BigInt-free: numbers stay far below 2^53).
+  function checkEvmResponse(o, priceAtomic, payer) {
+    if (!o || !ORDER_ID_RE.test(o.order_id || "") || o.chain !== "base" || o.chain_id !== BASE_CHAIN_ID) throw bad("bad order");
+    if (String(o.recipient).toLowerCase() !== SALES_EVM) throw bad("bad recipient");
+    if (String(o.token).toLowerCase() !== BASE_USDC || o.currency !== "USDC") throw bad("bad token");
+    if (!/^\d{1,12}$/.test(String(o.amount_atomic))) throw bad("bad amount");
+    var extra = Number(o.amount_atomic) - priceAtomic;
+    if (!(extra >= 1 && extra <= EVM_MAX_UNIQUE)) throw bad("bad amount");
+    if (o.amount !== (Number(o.amount_atomic) / 1e6).toFixed(6).replace(/0+$/, "").replace(/\.$/, "")) throw bad("bad amount");
+    if (payer ? String(o.payer).toLowerCase() !== payer.toLowerCase() : o.payer != null) throw bad("bad payer");
+    return o;
+  }
+  function priceAtomic(usdc) { return Math.round(Number(usdc) * 1e6); }
 
   // ---------------- payment + confirmation panel (shared) ----------------
   var panel = null, current = null, timer = null;
@@ -216,7 +236,7 @@
   });
 
   window.SWLOrder = Object.freeze({ checkout: checkout, post: post, fail: fail, el: el, isPubkey: isPubkey,
-    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken });
+    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken, checkEvmResponse: checkEvmResponse, priceAtomic: priceAtomic });
 
   // ---------------- Watch order form ----------------
   if (mount.getAttribute("data-mode") !== "watch") return;
@@ -228,6 +248,64 @@
     var e = el("p", "oc-err"); e.id = input.id + "-err"; e.setAttribute("aria-live", "polite"); w.appendChild(e);
     return w;
   }
+  function chainOf(form) { var r = form.querySelector('input[name="network"]:checked'); return r ? r.value : "solana"; }
+
+  // The Base payment card: exact amount, address, copy buttons, wallet link, QR and an optional transaction-hash box.
+  function renderEvm(o, opts) {
+    var card = el("div", "card oc-panel"), b = el("div", "card-body"); card.appendChild(b);
+    b.appendChild(el("span", "kicker", "Step 2 of 2"));
+    b.appendChild(el("h3", null, "Pay on Base"));
+    b.appendChild(el("p", null, "Send exactly " + o.amount + " USDC on the Base network to the address below. The last digits of the amount identify your order, so do not round it."));
+    var dl = el("dl", "oc-summary");
+    function row(k, v, code) { dl.appendChild(el("dt", null, k)); var dd = el("dd"); dd.appendChild(code ? txt(el("code", "oc-break"), v) : txt(el("strong", "oc-amount"), v)); dl.appendChild(dd); return dd; }
+    row("Order ID", o.order_id, true); row("Product", o.product && o.product.name);
+    row("Amount", o.amount + " USDC"); row("Network", "Base (chain ID " + BASE_CHAIN_ID + ")");
+    var to = row("To (Sales address)", o.recipient, true), tok = row("USDC contract", o.token, true);
+    b.appendChild(dl);
+    var btns = el("p");
+    function copyBtn(label, value) {
+      var c = el("button", "btn btn-secondary", label); c.type = "button";
+      c.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(function () { c.textContent = "Copied"; }, function () {});
+      });
+      btns.appendChild(c); btns.appendChild(document.createTextNode(" "));
+    }
+    copyBtn("Copy amount", o.amount); copyBtn("Copy address", o.recipient);
+    // Wallet link built here from the checked constants, never taken from the reply.
+    var link = "ethereum:" + o.token + "@" + BASE_CHAIN_ID + "/transfer?address=" + o.recipient + "&uint256=" + o.amount_atomic;
+    var a = el("a", "btn btn-secondary", "Open in wallet app"); a.href = link; a.rel = "noopener"; btns.appendChild(a);
+    b.appendChild(btns);
+    var q = el("div", "qr oc-qr"); q.setAttribute("role", "img"); q.setAttribute("aria-label", "QR code for this Base payment");
+    try { var qr = qrcode(0, "M"); qr.addData(link); qr.make(); q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { q.hidden = true; }
+    b.appendChild(q);
+    b.appendChild(el("p", "muted small", "We confirm the payment about 4 minutes after you send it, then email your report or access to the address you gave. This page does not need to stay open. " +
+      "An amount that is not exactly " + o.amount + " USDC, or a different token or network, cannot be matched to your order automatically."));
+    var f = el("form", "oc-txform"); f.noValidate = true;
+    var lab = el("label", null, "Paid? Paste the transaction hash so we can find it faster (optional)"); lab.htmlFor = "oc-evm-tx"; f.appendChild(lab);
+    var row2 = el("div", "oc-row"), inp = el("input"); inp.id = "oc-evm-tx"; inp.type = "text"; inp.maxLength = 70; inp.autocomplete = "off"; inp.spellcheck = false; inp.placeholder = "0x…";
+    var go = el("button", "btn btn-secondary", "Send"); go.type = "submit"; row2.appendChild(inp); row2.appendChild(go); f.appendChild(row2);
+    var mm = el("p", "msg"); mm.setAttribute("role", "status"); mm.setAttribute("aria-live", "polite"); f.appendChild(mm);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var v = inp.value.trim();
+      if (!/^0x[0-9a-fA-F]{64}$/.test(v)) { msg(mm, "That does not look like a transaction hash (0x followed by 64 letters and numbers).", "err"); return; }
+      go.disabled = true;
+      post("/order/tx", { order_id: o.order_id, chain: "base", tx: v, tx_token: o.tx_token })
+        .then(function (r) { msg(mm, r.ok ? "Thanks. We check it on-chain and email you." : fail(r), r.ok ? "ok" : "err"); })
+        .catch(function () { msg(mm, "Could not send it. Your payment is still found by its exact amount.", "err"); })
+        .then(function () { go.disabled = false; });
+    });
+    b.appendChild(f);
+    if (opts && opts.terms && opts.terms.length) {
+      var d = el("details", "oc-terms-d"); d.appendChild(el("summary", null, "Refunds and terms for this product"));
+      var ul = el("ul"); opts.terms.forEach(function (x) { ul.appendChild(el("li", null, x)); }); d.appendChild(ul); b.appendChild(d);
+    }
+    b.appendChild(el("p", "muted small", "Questions? support@solwhalelabs.com"));
+    (opts && opts.where || mount).appendChild(card);
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    return card;
+  }
+
   function render(cfg) {
     var tiers = (cfg.tiers || []).filter(function (t) { return t && t.prices && t.prices.USDC && t.online !== false && t.fulfil !== "credits"; });
     var form = el("form", "card oc-form"); form.id = "oc-form"; form.noValidate = true;
@@ -256,6 +334,22 @@
     var email = el("input"); email.id = "oc-email"; email.name = "email"; email.type = "email"; email.maxLength = 64; email.autocomplete = "email"; email.required = true;
     body.appendChild(field("Delivery email", email, "We send the report here. It never goes on-chain."));
 
+    // Optional: pay on Base instead of Solana (only when config.json turns it on and names the approved values).
+    var ev = cfg.evm, evmOn = !!(ev && ev.enabled === true && ev.chain === "base" && ev.chain_id === BASE_CHAIN_ID &&
+      String(ev.recipient).toLowerCase() === SALES_EVM && String(ev.usdc).toLowerCase() === BASE_USDC);
+    var payer = null, payerBox = null;
+    if (evmOn) {
+      var net = el("fieldset", "oc-net"); net.appendChild(el("legend", null, "Pay on"));
+      [["solana", "Solana (USDC)"], ["base", "Base (USDC)"]].forEach(function (n, i) {
+        var l = el("label", "oc-net-opt"), r = el("input"); r.type = "radio"; r.name = "network"; r.value = n[0]; if (i === 0) r.checked = true;
+        l.appendChild(r); l.appendChild(el("span", null, " " + n[1])); net.appendChild(l);
+      });
+      body.appendChild(net);
+      payer = el("input"); payer.id = "oc-payer"; payer.name = "payer"; payer.type = "text"; payer.maxLength = 42; payer.autocomplete = "off"; payer.spellcheck = false;
+      payerBox = field("Your wallet on Base (optional)", payer, "If you fill this in, only a payment from this address counts for the order. Leave it empty when you pay from an exchange.");
+      payerBox.hidden = true; body.appendChild(payerBox);
+      net.addEventListener("change", function () { payerBox.hidden = chainOf(form) !== "base"; });
+    }
     var cur = el("fieldset", "oc-cur"); cur.appendChild(el("legend", null, "Pay with"));
     var lab = el("p", "oc-pay-note", "Pay in USDC");
     cur.appendChild(lab);
@@ -299,14 +393,19 @@
       if (!EMAIL_RE.test(ev2) || ev2.length > 64) { setErr(email, "Enter a valid email address."); ok = false; }
       if (!ok) return;
       if (window.SWLTurnstile && window.SWLTurnstile.pending(form)) { msg(m, "Please complete the check above the button, then continue.", "err"); return; }
-      var c = "USDC";
+      var c = "USDC", chain = evmOn ? chainOf(form) : "solana", pv = payer ? payer.value.trim() : "";
+      if (chain === "base" && pv && !EVM_ADDR_RE.test(pv)) { setErr(payer, "Enter your Base wallet address (0x followed by 40 letters and numbers), or leave it empty."); return; }
+      if (payer) setErr(payer, "");
       btn.disabled = true; msg(m, "Creating your order…");
-      post("/order", { product: t.id, currency: c, target: t.needs_subject ? tv : null, email: ev2,
-        website: hp.value, turnstile_token: turnstileToken(form) })
+      var req = { product: t.id, currency: c, target: t.needs_subject ? tv : null, email: ev2,
+        website: hp.value, turnstile_token: turnstileToken(form) };
+      if (chain === "base") { req.chain = "base"; if (pv) req.payer = pv; }
+      post("/order", req)
         .then(function (r) {
           if (!r.ok) throw r;
           msg(m, "");
-          checkout(r.body, { terms: t.refund_terms, where: mount });
+          if (chain === "base") { checkEvmResponse(r.body, priceAtomic(t.prices.USDC), pv); renderEvm(r.body, { terms: t.refund_terms, where: mount }); }
+          else checkout(r.body, { terms: t.refund_terms, where: mount });
           form.classList.add("oc-form-done");
         })
         .catch(function (r) { msg(m, fail(r), "err"); })

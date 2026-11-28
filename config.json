@@ -77,5 +77,12 @@
   ],
   "delivery_instructions": "Reports are emailed by the team from the email templates, with a reply within 24 hours, as an attachment or a file link. Payment emails give an order ID, a Solana Pay link and the exact amount (no QR code). Alerts are one email digest per day, sent by the team (email only).",
   "api_base": "",
-  "turnstile_sitekey": "REPLACE_WITH_TURNSTILE_SITEKEY"
+  "turnstile_sitekey": "REPLACE_WITH_TURNSTILE_SITEKEY",
+  "evm": {
+    "enabled": false,
+    "chain": "base",
+    "chain_id": 8453,
+    "recipient": "0x672791c02ff009e8ba37A4C59ed9E2e0F67D201d",
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  }
 }

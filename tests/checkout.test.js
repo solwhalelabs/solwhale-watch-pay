@@ -179,6 +179,41 @@ function tsEnv(config, { blockScript = false } = {}) {
     assert.ok(!js.includes("data-turnstile-sitekey"), "site key comes from config.json only");
     assert.ok(!/secret\s*[:=]/i.test(fs.readFileSync(path.join(__dirname, "..", "assets", "turnstile.js"), "utf8")), "no secret handled in the browser");
   });
+
+  // ---- Base (EVM) USDC option ----
+  const OF_SRC = fs.readFileSync(path.join(__dirname, "..", "assets", "order-form.js"), "utf8");
+  const SWL = (() => {
+    const win = { SWLPayCore: undefined }, mountStub = { getAttribute: () => null };
+    vm.runInNewContext(OF_SRC, { window: win, document: { getElementById: (id) => (id === "swl-checkout" ? mountStub : null), createElement: () => ({}), addEventListener() {} }, fetch: async () => ({}) });
+    return win.SWLOrder;
+  })();
+  const SALES_EVM = "0x672791c02ff009e8ba37A4C59ed9E2e0F67D201d", USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+  const evmReply = (over = {}) => ({ order_id: "SWP-AB12CD34", chain: "base", chain_id: 8453, currency: "USDC", recipient: SALES_EVM, token: USDC_BASE,
+    amount_atomic: "5003417", amount: "5.003417", payer: null, product: { id: "wallet_report", name: "Wallet intelligence report", usdc: "5.00" }, ...over });
+  await run("base: the shipped config keeps the Base option off and names only the approved values", async () => {
+    assert.strictEqual(SHIPPED.evm.enabled, false);
+    assert.strictEqual(SHIPPED.evm.recipient, SALES_EVM); assert.strictEqual(SHIPPED.evm.usdc, USDC_BASE);
+    assert.strictEqual(SHIPPED.evm.chain, "base"); assert.strictEqual(SHIPPED.evm.chain_id, 8453);
+    assert.ok(OF_SRC.includes("ev.enabled === true"), "the form only offers Base when the config turns it on");
+  });
+  await run("base: the page refuses a reply with another recipient, token, chain, amount or payer", async () => {
+    const price = SWL.priceAtomic("5.00"); assert.strictEqual(price, 5000000);
+    assert.ok(SWL.checkEvmResponse(evmReply(), price, ""));
+    assert.ok(SWL.checkEvmResponse(evmReply({ recipient: SALES_EVM.toLowerCase(), payer: "0xabc0000000000000000000000000000000000001" }), price, "0xABC0000000000000000000000000000000000001"));
+    for (const bad of [{ recipient: "0x" + "3".repeat(40) }, { token: "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA" }, { chain: "ethereum" }, { chain_id: 1 },
+      { currency: "SOL" }, { amount_atomic: "5000000", amount: "5" }, { amount_atomic: "5010000", amount: "5.01" }, { amount: "5.003418" },
+      { amount_atomic: "abc" }, { order_id: "bad" }, { payer: "0x" + "1".repeat(40) }])
+      assert.throws(() => SWL.checkEvmResponse(evmReply(bad), price, ""), /bad/, JSON.stringify(bad));
+    assert.throws(() => SWL.checkEvmResponse(evmReply({ payer: "0x" + "1".repeat(40) }), price, "0x" + "2".repeat(40)), /bad payer/);
+    assert.throws(() => SWL.checkEvmResponse(null, price, ""), /bad/);
+  });
+  await run("base: the wallet link is built from the checked constants and the card uses text, not HTML from the reply", async () => {
+    assert.ok(OF_SRC.includes('"ethereum:" + o.token + "@" + BASE_CHAIN_ID + "/transfer?address=" + o.recipient'));
+    const fn = OF_SRC.slice(OF_SRC.indexOf("function renderEvm"), OF_SRC.indexOf("function render(cfg)"));
+    assert.ok(!/innerHTML\s*=\s*[^q]/.test(fn.replace("q.innerHTML = qr.createSvgTag", "")), "no innerHTML with reply data");
+    assert.ok(fn.includes("chain: \"base\", tx: v"));
+    assert.ok(!/localStorage|sessionStorage|document\.cookie/.test(fn));
+  });
   console.log(n + " checkout tests passed in total (incl. Turnstile)");
 })();
 
