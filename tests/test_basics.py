@@ -147,8 +147,9 @@ class ConfigTests(unittest.TestCase):
         page_refund = (
             "There are no cash refunds. Overpayments are credited as extra reports or alert time. "
             "If a verified order is not delivered within 24 hours, we deliver it or credit the order. "
-            "Late payments are reviewed by hand. To request a refund, email the SolWhale Watch team; "
-            "the request will be reviewed. This does not promise a cash refund."
+            "Late payments are reviewed by hand. Questions or refunds: "
+            '<a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>. '
+            "Refund requests are reviewed. This does not promise a cash refund."
         )
         exact = [self.ROOT / "config" / "product.json", self.ROOT / "site" / "config.json",
                  self.ROOT / "docs" / "OPERATOR.md", self.ROOT / "docs" / "ARCHITECTURE.md"]
@@ -376,14 +377,17 @@ class SalesPage(unittest.TestCase):
         self.assertNotIn("checkout is not open yet", low)
         self.assertNotIn("do not send funds until checkout opens", low)
         self.assertNotIn("not for sale until checkout opens", low)
-        self.assertIn("Email 58av4qa1@mail.grokbot.com naming the product and any wallet, mint, or delivery email it needs.", html)
+        self.assertIn("naming the product and any wallet, mint, or delivery email it needs.", html)
+        self.assertNotIn("draft-banner", html)
         self.assertIn("The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount.", html)
         self.assertIn("Do not send funds until your order email shows", html)
         self.assertFalse(config_mod.load().placeholder)
         self.assertTrue(config_mod.load().orders_allowed())
         self.assertFalse(config_mod.load().public_api)
         self.assertFalse(hasattr(config_mod.load(), "unique_fallback") and config_mod.load().unique_fallback)
-        self.assertIn("58av4qa1@mail.grokbot.com", html)
+        self.assertIn("hello@solwhalelabs.com", html)
+        self.assertIn("support@solwhalelabs.com", html)
+        self.assertNotIn("58av4qa1@mail.grokbot.com", html)
         self.assertIn("This does not promise a cash refund.", html)
         self.assertNotIn("webhook", html.lower())
         self.assertNotIn("Telegram", html)

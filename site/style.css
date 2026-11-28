@@ -6,7 +6,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-app
 .hero{padding:56px 0 36px;border-bottom:1px solid var(--line)}
 .hero h1{margin:0 0 8px;font-size:clamp(2rem,6vw,3rem)}
 .lead{color:var(--muted);font-size:1.1rem;max-width:60ch}
-.banner{background:#3a2f12;color:#ffd98a;padding:10px 18px;text-align:center;font-size:.95rem}
 section{padding:28px 0;border-bottom:1px solid var(--line)}
 h2{margin:0 0 12px;font-size:1.5rem}
 a{color:var(--accent)}

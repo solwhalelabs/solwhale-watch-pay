@@ -1,7 +1,7 @@
 # Operator runbook (launch mode)
 
 Launch mode is **email + a poller on this box**. There is no public payment API and no tunnel.
-Buyers email `58av4qa1@mail.grokbot.com`. You create the order with the CLI, send them the payment
+Buyers email `hello@solwhalelabs.com` (refund and order questions: `support@solwhalelabs.com`); both arrive in the team inbox. You create the order with the CLI, send them the payment
 details, poll the chain, then fulfil by email (via `solwhale_pro.fulfil` / `activate`).
 The sales page does not call any API.
 
