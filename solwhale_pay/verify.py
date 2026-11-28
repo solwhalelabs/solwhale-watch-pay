@@ -86,6 +86,11 @@ def parse_payment(tx, cfg, currency):
     return {"amount": delta, "payer": payer, "block_time": tx.get("blockTime"), "mint": mint, "keys": keys}
 
 
+def _is_evm(order):
+    """Base USDC orders (source "web-evm:*") are settled by evm.EvmVerifier, never by the Solana checks."""
+    return (order.get("source") or "").startswith("web-evm")
+
+
 class Verifier:
     def __init__(self, cfg, store, rpc, on_paid=None, log=print, clock=time.time):
         self.cfg, self.store, self.rpc, self.log, self.clock = cfg, store, rpc, log, clock
@@ -174,7 +179,7 @@ class Verifier:
         """Scan incoming transfers to the receiving account(s) for a memo carrying the order ID."""
         paid = 0
         for cur in ("SOL", "USDC"):
-            pend = [o for o in self.store.pending() if o["currency"] == cur]
+            pend = [o for o in self.store.pending() if o["currency"] == cur and not _is_evm(o)]
             if not pend:
                 continue
             by_id = {o["id"]: o for o in pend}
@@ -234,6 +239,8 @@ class Verifier:
         n = 0
         with self._lock:
             for o in self.store.pending():
+                if _is_evm(o):
+                    continue
                 try:
                     n += 1 if self.check_reference(o) else 0
                 except RpcError as e:
@@ -248,7 +255,7 @@ class Verifier:
     def refresh(self, order_id, min_interval=8, scan_interval=10):
         """Throttled on-demand check used by the status endpoint."""
         o = self.store.get_order(order_id)
-        if not o or o["status"] != "pending":
+        if not o or o["status"] != "pending" or _is_evm(o):
             return o
         with self._lock:
             now = self.clock()

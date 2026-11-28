@@ -89,16 +89,16 @@ class Store:
     def insert_order(self, o):
         row = {
             "webhook_url": None, "sol_quote_usd": None, "sol_quote_expires_at": None,
-            "sol_quote_source": None, "source": None, **o,
+            "sol_quote_source": None, "source": None, "payer": None, **o,
         }
         if row.get("sol_quote_usd") is not None:
             row["sol_quote_usd"] = str(row["sol_quote_usd"])
         with self.lock:
             self.db.execute(
                 "INSERT INTO orders(id,tier_id,currency,amount_atomic,unique_atomic,reference,contact,subject,"
-                "webhook_url,status,created_at,expires_at,access_code,sol_quote_usd,sol_quote_expires_at,sol_quote_source,source)"
+                "webhook_url,status,created_at,expires_at,access_code,sol_quote_usd,sol_quote_expires_at,sol_quote_source,source,payer)"
                 " VALUES(:id,:tier_id,:currency,:amount_atomic,:unique_atomic,:reference,:contact,:subject,"
-                ":webhook_url,'pending',:created_at,:expires_at,:access_code,:sol_quote_usd,:sol_quote_expires_at,:sol_quote_source,:source)",
+                ":webhook_url,'pending',:created_at,:expires_at,:access_code,:sol_quote_usd,:sol_quote_expires_at,:sol_quote_source,:source,:payer)",
                 row)
 
     def replace_payment(self, o):

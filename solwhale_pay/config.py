@@ -8,6 +8,7 @@ points elsewhere). There is no environment variable that bypasses the allowlist.
 """
 import json
 import os
+import re
 from pathlib import Path
 
 from .base58 import is_valid_pubkey
@@ -22,6 +23,14 @@ DEFAULT_PAY_TO_FILE = ROOT / "config" / "pay_to.example.json"
 # Only this Sales account may receive payments. A wrong env path or leftover recipient must not start.
 APPROVED_SALES = "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H"
 ALLOWED_RECIPIENTS = frozenset({APPROVED_SALES})
+# EVM (Base) USDC payments, Phase 2. Off unless SWP_EVM_ENABLED=1. Only the Sales EVM address may receive;
+# the token is Circle's native USDC on Base (https://developers.circle.com/stablecoins/usdc-contract-addresses).
+# Addresses are compared lowercase. There is no setting that changes these; a config naming another one refuses to start.
+APPROVED_EVM_SALES = "0x672791c02ff009e8ba37a4c59ed9e2e0f67d201d"
+BASE_CHAIN_ID = 8453
+BASE_USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+EVM_ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
+DEFAULT_EVM_RPC_URLS = ("https://base-rpc.publicnode.com", "https://mainnet.base.org")
 
 
 class ConfigError(Exception):
@@ -101,7 +110,40 @@ class Config:
                 raise ConfigError("SWP_RECIPIENT is not a valid Solana address")
             self.recipient = env_recipient
         self._check_recipient_allowlist()
+        self._load_evm(pay.get("evm") or {})
         self.validate()
+
+    def _load_evm(self, ev):
+        """Base USDC settings. Enabled only by the SWP_EVM_ENABLED=1 environment switch (never by the file).
+        When enabled, anything but the approved Sales address, the Circle USDC contract and chain 8453 refuses to start."""
+        self.evm_enabled = os.environ.get("SWP_EVM_ENABLED") == "1"
+        urls = [u.strip() for u in (os.environ.get("SWP_EVM_RPC_URLS") or "").split(",") if u.strip()] \
+            or list(ev.get("rpc_urls") or DEFAULT_EVM_RPC_URLS)
+        self.evm = {
+            "chain": str(ev.get("chain", "base")), "chain_id": int(ev.get("chain_id", BASE_CHAIN_ID)),
+            "recipient": str(ev.get("recipient", APPROVED_EVM_SALES)).lower(),
+            "usdc": str(ev.get("usdc", BASE_USDC)).lower(), "usdc_decimals": int(ev.get("usdc_decimals", 6)),
+            "rpc_urls": urls, "confirmations": int(ev.get("confirmations", 120)),
+            "log_chunk": int(ev.get("log_chunk", 2000)), "max_chunks_per_poll": int(ev.get("max_chunks_per_poll", 10)),
+            "max_lookback_blocks": int(ev.get("max_lookback_blocks", 50000)), "block_seconds": int(ev.get("block_seconds", 2)),
+        }
+        if not self.evm_enabled:
+            return
+        e = self.evm
+        if (e["chain"], e["chain_id"]) != ("base", BASE_CHAIN_ID):
+            raise ConfigError("payment.evm: only Base (chain ID 8453) is supported")
+        if e["recipient"] != APPROVED_EVM_SALES:
+            raise ConfigError("payment.evm.recipient is not the approved Sales EVM address; refusing to start")
+        if e["usdc"] != BASE_USDC or e["usdc_decimals"] != 6:
+            raise ConfigError("payment.evm.usdc is not Circle's native USDC on Base; refusing to start")
+        if not (1 <= e["confirmations"] <= 10000 and 10 <= e["log_chunk"] <= 10000 and e["max_chunks_per_poll"] >= 1):
+            raise ConfigError("payment.evm: confirmations or log settings out of range")
+        try:
+            e["rpc_urls"] = [validate_rpc_url(u) for u in e["rpc_urls"]]
+        except ValueError as ex:
+            raise ConfigError("payment.evm.rpc_urls: " + str(ex)) from ex
+        if not e["rpc_urls"]:
+            raise ConfigError("payment.evm.rpc_urls is empty")
 
     def _check_recipient_allowlist(self):
         """Refuse to start unless the loaded address is the approved Sales account.

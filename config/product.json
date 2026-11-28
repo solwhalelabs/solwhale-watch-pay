@@ -17,6 +17,14 @@
     "pay_to_file": "config/pay_to.example.json",
     "usdc_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "usdc_decimals": 6,
+    "evm": {
+      "chain": "base",
+      "chain_id": 8453,
+      "recipient": "0x672791c02ff009e8ba37a4c59ed9e2e0f67d201d",
+      "usdc": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "usdc_decimals": 6,
+      "confirmations": 120
+    },
     "order_ttl_minutes": 1440,
     "sol_quote_valid_minutes": 15,
     "expiry_grace_minutes": 60,

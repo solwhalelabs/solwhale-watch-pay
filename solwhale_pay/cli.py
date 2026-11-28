@@ -17,7 +17,11 @@ from .verify import Verifier
 def _setup(args):
     cfg = config_mod.load(args.config)
     store = Store(cfg.data_dir / "orders.db")
-    verifier = Verifier(cfg, store, RpcClient(cfg.rpc_url), log=lambda m: print(m, file=sys.stderr, flush=True))
+    log = lambda m: print(m, file=sys.stderr, flush=True)
+    verifier = Verifier(cfg, store, RpcClient(cfg.rpc_url), log=log)
+    if cfg.evm_enabled:      # Base USDC (Phase 2): only with SWP_EVM_ENABLED=1
+        from .evm import CombinedVerifier, EvmRpc, EvmVerifier
+        verifier = CombinedVerifier(verifier, EvmVerifier(cfg, store, EvmRpc.from_config(cfg), log=log))
     return cfg, store, verifier
 
 
