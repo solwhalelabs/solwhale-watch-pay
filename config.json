@@ -23,7 +23,10 @@
       "credits": 1,
       "prices": {
         "USDC": "5.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     },
     {
       "id": "token_report",
@@ -35,7 +38,10 @@
       "credits": 1,
       "prices": {
         "USDC": "3.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     },
     {
       "id": "bundle_5",
@@ -47,7 +53,10 @@
       "credits": 5,
       "prices": {
         "USDC": "12.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     },
     {
       "id": "alerts_30d",
@@ -59,7 +68,10 @@
       "credits": 0,
       "prices": {
         "USDC": "9.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     }
   ],
   "delivery_instructions": "Reports are emailed by the team from the email templates, with a reply within 24 hours, as an attachment or a file link. Payment emails give an order ID, a Solana Pay link and the exact amount (no QR code). Alerts are one email digest per day, sent by the team (email only).",

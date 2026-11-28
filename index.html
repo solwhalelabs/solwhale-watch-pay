@@ -12,6 +12,7 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <script src="assets/theme-init.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assets/order-form.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -172,6 +173,9 @@
       </ol>
       <p class="notice">A payment without the link's reference or the order-ID memo cannot be matched automatically. Do not send funds until your order email shows this address and an exact amount.</p>
 
+      <!-- Online order form (assets/order-form.js). The service at api.solwhalelabs.com sets the order ID, amount and reference. -->
+      <div id="swl-checkout" data-mode="watch" data-api="https://api.solwhalelabs.com"></div>
+
       <div id="wallet-pay" class="card wallet-pay" hidden>
         <div class="card-body">
           <div class="wp-head">
@@ -211,8 +215,8 @@
           </ol>
           <p id="wp-msg" class="msg" role="status" aria-live="polite"></p>
           <div id="wp-sent" class="wp-sent" hidden></div>
-          <p class="muted small wp-privacy">Connected-wallet payments read balances through public Solana RPC nodes (publicnode.com, solana.com), which can see your IP address.</p>
-          <p class="muted small">No wallet extension, or prefer not to connect? Open the Solana Pay link from your order email in your wallet app, or send with the order-ID memo, as in the steps above. That works exactly as before.</p>
+          <p class="muted small wp-privacy">Connected-wallet payments read balances through third-party Solana RPC providers, which can see your IP address.</p>
+          <p class="muted small wp-fallback-note">No wallet extension, or prefer not to connect? Open the Solana Pay link from your order email in your wallet app, or send with the order-ID memo, as in the steps above. That works exactly as before.</p>
         </div>
       </div>
       <dialog id="wp-picker" class="wp-picker" aria-labelledby="wp-picker-title">
@@ -379,5 +383,6 @@
 <script src="app.js"></script>
 <script src="assets/wallet-pay-core.js"></script>
 <script src="assets/wallet-pay.js"></script>
+<script src="assets/order-form.js"></script>
 </body>
 </html>

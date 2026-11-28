@@ -163,17 +163,18 @@
       renderState();
     });
   }
-  function readLink() {
+  function readLink(server) {
     var v = $("wp-link").value;
     req = null; solCheck = null; priceSeq++; $("wp-order").hidden = true;
     if (!v.trim()) { renderState(); return; }
     try {
       req = C.parseSolanaPayLink(v, cfg);
+      req.server = server === true;
       $("wp-o-id").textContent = req.orderId;
       $("wp-o-amount").textContent = req.amount + " " + req.currency;
       $("wp-o-to").textContent = req.recipient;
       $("wp-o-ref").textContent = req.reference || "(none; matched by the order-ID memo)";
-      $("wp-o-solnote").hidden = req.currency !== "SOL";
+      $("wp-o-solnote").hidden = req.currency !== "SOL" || req.server;
       $("wp-order").hidden = false;
       msg(paidOrders[req.orderId] ? "A payment for this order was already sent from this page." : "");
       if (req.currency === "SOL") checkSolPrice();
@@ -265,8 +266,12 @@
     var p = el("p", null, "Transaction: "), code = el("code", null, sig); p.appendChild(code); box.appendChild(p);
     var url = explorer(sig);
     if (url) { var a = el("a", null, "View on Solscan"); a.href = url; a.rel = "noopener"; a.target = "_blank"; box.appendChild(el("p")).appendChild(a); }
-    box.appendChild(el("p", "muted small", "The SolWhale Watch team confirms finalized payments and emails you. Keep this transaction ID and reply to your order email if you have a question."));
+    box.appendChild(el("p", "muted small", req.server
+      ? "We confirm finalized payments and email you at the address you gave. Keep this transaction ID. Questions? support@solwhalelabs.com"
+      : "The SolWhale Watch team confirms finalized payments and emails you. Keep this transaction ID and reply to your order email if you have a question."));
     msg("Sent. Waiting for the network to confirm…", "ok");
+    // For the online order form (assets/order-form.js): order ID and signature only.
+    try { document.dispatchEvent(new CustomEvent("swl:paid", { detail: { orderId: req.orderId, signature: sig, explorer: url || null } })); } catch (_) {}
   }
   function watch(sig) {
     var n = 0;
@@ -301,15 +306,26 @@
     $("wp-close").addEventListener("click", closePicker);
     $("wp-disconnect").addEventListener("click", disconnect);
     $("wp-pay").addEventListener("click", pay);
-    $("wp-link").addEventListener("input", readLink);
+    $("wp-link").addEventListener("input", function () { readLink(false); });
     var hc = $("wp-header-connect");
     if (hc) hc.addEventListener("click", function () { setTimeout(openPicker, 350); });
     var h = location.hash;
     if (h.indexOf("#pay=") === 0) {
-      try { $("wp-link").value = decodeURIComponent(h.slice(5)); readLink(); root.scrollIntoView(); } catch (_) {}
+      try { $("wp-link").value = decodeURIComponent(h.slice(5)); readLink(false); root.scrollIntoView(); } catch (_) {}
     }
     renderState();
+    ready = true;
+    if (pending) { var p = pending; pending = null; loadOrder(p); }
   }
+  // Used by assets/order-form.js: load the payment request the order Worker returned. The link
+  // goes through exactly the same checks as a pasted link (Sales recipient, USDC mint, order-ID
+  // memo, this page's price list and caps, live SOL price band).
+  var ready = false, pending = null;
+  function loadOrder(link) {
+    if (!ready) { pending = link; return; }
+    $("wp-link").value = link; readLink(true);
+  }
+  window.SWLWalletPay = Object.freeze({ loadOrder: loadOrder });
   fetch("config.json", { credentials: "omit" }).then(function (r) { return r.json(); }).then(init)
     .catch(function () { root.hidden = true; });
 })();

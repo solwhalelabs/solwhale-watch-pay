@@ -24,8 +24,12 @@
   var USDC_DECIMALS = 6, SOL_DECIMALS = 9;
   // Amount caps: a link above the top tier is refused (no cash refunds, so a crafted link must not
   // prefill a large payment). Top tier is 12 USDC; SOL cap leaves margin over 12 USDC at current rates.
-  var MAX_USDC_ATOMIC = 12000000n;     // 12 USDC
+  var MAX_USDC_ATOMIC = 12000000n;     // 12 USDC   (default cap: the largest Watch product)
   var MAX_SOL_LAMPORTS = 500000000n;   // 0.5 SOL
+  // A page's config.json may raise its caps (Contract Check: "caps": {"USDC": "5000.00", "SOL": "100"}),
+  // never above these hard ceilings.
+  var HARD_MAX_USDC_ATOMIC = 5000000000n;     // 5,000 USDC (largest Contract Check Custom quote)
+  var HARD_MAX_SOL_LAMPORTS = 100000000000n;  // 100 SOL
   // The amount must come from the product config: USDC must equal a tier price exactly; a SOL quote
   // must sit within SOL_BAND_MIN..SOL_BAND_MAX of a tier price converted at the live SOL/USD price.
   var SOL_BAND_MIN = 0.5, SOL_BAND_MAX = 2;
@@ -137,14 +141,22 @@
     var amountStr = q.get("amount");
     if (!amountStr) throw PayError("the link has no amount");
     var atomic = toAtomic(amountStr, decimals);
-    assertUnderCap(currency, atomic);
+    assertUnderCap(currency, atomic, cfg);
     var out = { recipient: m[1], currency: currency, mint: mint, decimals: decimals, amount: amountStr,
              amountAtomic: atomic, reference: reference, orderId: memo, tier: null };
     if (currency === "USDC") out.tier = matchUsdcTier(cfg, atomic);
     return out;
   }
-  function assertUnderCap(currency, atomic) {
-    var cap = currency === "USDC" ? MAX_USDC_ATOMIC : currency === "SOL" ? MAX_SOL_LAMPORTS : null;
+  function capFor(currency, cfg) {
+    var def = currency === "USDC" ? MAX_USDC_ATOMIC : currency === "SOL" ? MAX_SOL_LAMPORTS : null;
+    var hard = currency === "USDC" ? HARD_MAX_USDC_ATOMIC : HARD_MAX_SOL_LAMPORTS;
+    var v = cfg && cfg.caps && cfg.caps[currency];
+    if (def === null || typeof v !== "string") return def;
+    var c; try { c = toAtomic(v, currency === "USDC" ? USDC_DECIMALS : SOL_DECIMALS); } catch (e) { return def; }
+    return c > hard ? hard : c;
+  }
+  function assertUnderCap(currency, atomic, cfg) {
+    var cap = capFor(currency, cfg);
     if (cap === null) throw PayError("unsupported currency");
     if (typeof atomic !== "bigint" || atomic > cap)
       throw PayError("refusing to pay: the amount is above the largest order (" + fromAtomic(cap, currency === "USDC" ? USDC_DECIMALS : SOL_DECIMALS) + " " + currency + "). Check your order email.");
@@ -165,7 +177,7 @@
   // SOL: within the band of a tier price at solUsd (USD per SOL). Returns the closest tier, or throws.
   // solUsd null/invalid => no band check possible; caller shows a warning (cap still applies).
   function matchSolTier(cfg, lamports, solUsd) {
-    assertUnderCap("SOL", lamports);
+    assertUnderCap("SOL", lamports, cfg);
     if (!(typeof solUsd === "number" && isFinite(solUsd) && solUsd > 0)) return { tier: null, priceChecked: false };
     var best = null;
     tiers(cfg).forEach(function (t) {
@@ -197,7 +209,7 @@
   }
   // Full amount policy, used by build and verify too. solCheck: result of matchSolTier, or undefined.
   function assertAmountAllowed(cfg, req, solCheck) {
-    assertUnderCap(req.currency, req.amountAtomic);
+    assertUnderCap(req.currency, req.amountAtomic, cfg);
     if (req.currency === "USDC") return matchUsdcTier(cfg, req.amountAtomic);
     if (!solCheck) throw PayError("SOL amount has not been checked against the product prices");
     if (solCheck.priceChecked) return matchSolTier(cfg, req.amountAtomic, solCheck.solUsd).tier;
@@ -456,7 +468,8 @@
 
   return {
     SALES_SOL: SALES_SOL, SALES_EVM: SALES_EVM, MAINNET_USDC_MINT: MAINNET_USDC_MINT,
-    MAX_USDC_ATOMIC: MAX_USDC_ATOMIC, MAX_SOL_LAMPORTS: MAX_SOL_LAMPORTS, assertUnderCap: assertUnderCap,
+    MAX_USDC_ATOMIC: MAX_USDC_ATOMIC, MAX_SOL_LAMPORTS: MAX_SOL_LAMPORTS, assertUnderCap: assertUnderCap, capFor: capFor,
+    HARD_MAX_USDC_ATOMIC: HARD_MAX_USDC_ATOMIC, HARD_MAX_SOL_LAMPORTS: HARD_MAX_SOL_LAMPORTS,
     SOL_BAND_MIN: SOL_BAND_MIN, SOL_BAND_MAX: SOL_BAND_MAX, RAYDIUM_SOL_VAULT: RAYDIUM_SOL_VAULT, RAYDIUM_USDC_VAULT: RAYDIUM_USDC_VAULT,
     matchUsdcTier: matchUsdcTier, matchSolTier: matchSolTier, solUsdFromVaults: solUsdFromVaults, tokenAmountOf: tokenAmountOf, assertAmountAllowed: assertAmountAllowed,
     PROGRAMS: { SYSTEM: SYSTEM_PROGRAM, TOKEN: TOKEN_PROGRAM, ATA: ATA_PROGRAM, MEMO: MEMO_PROGRAM },
