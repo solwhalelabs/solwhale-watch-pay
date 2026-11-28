@@ -226,7 +226,7 @@
     return w;
   }
   function render(cfg) {
-    var tiers = (cfg.tiers || []).filter(function (t) { return t && t.prices && t.prices.USDC; });
+    var tiers = (cfg.tiers || []).filter(function (t) { return t && t.prices && t.prices.USDC && t.online !== false && t.fulfil !== "credits"; });
     var form = el("form", "card oc-form"); form.id = "oc-form"; form.noValidate = true;
     var body = el("div", "card-body"); form.appendChild(body);
     body.appendChild(el("span", "kicker", "Step 1 of 2"));

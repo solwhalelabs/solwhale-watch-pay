@@ -57,5 +57,9 @@ t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
   assert.ok(lines.length >= 1 && lines.every((l) => l.includes("Questions?")), "support@ only in a 'Questions?' line");
   assert.ok(!/\bpublic\b/i.test(html.replace(/public_api/g, "")), "no 'public' wording");
   assert.ok(!/Token Safety/i.test(html));
+  assert.ok(!/confirm the credits|email us|email your order|5 report credits/i.test(html), "no credit redemption or email-order steps");
+  const nfa = [...html.matchAll(/not financial advice/ig)];
+  assert.equal(nfa.length, 1, "NFA only once, got " + nfa.length);
+  assert.ok(/<p class="nfa">Not financial advice\.<\/p>/.test(html), "NFA is the footer line");
 });
 console.log(n + " checkout tests passed");

@@ -4,7 +4,7 @@
   "product": {
     "name": "SolWhale Watch",
     "headline": "On-chain Solana reports from our data sources",
-    "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from on-chain Solana data. We do the digging, filtering and packaging. It samples on-chain activity; it is not a full indexer, and it is not financial advice.",
+    "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from on-chain Solana data. We do the digging, filtering and packaging. It samples on-chain activity; it is not a full indexer.",
     "source_url": "https://github.com/solwhalelabs/solwhale-watch-pay",
     "contact": "hello@solwhalelabs.com",
     "refund_policy": "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
@@ -46,7 +46,7 @@
     {
       "id": "bundle_5",
       "name": "5 report credits",
-      "description": "Five report credits, any mix of wallet-intelligence and token due-diligence reports, activated by order ID and email.",
+      "description": "Five report credits, any mix of wallet-intelligence and token due-diligence reports. Not offered for online checkout in this version.",
       "access_days": null,
       "needs_subject": null,
       "needs_email": true,
@@ -56,7 +56,8 @@
       },
       "refund_terms": [
         "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
-      ]
+      ],
+      "online": false
     },
     {
       "id": "alerts_30d",
