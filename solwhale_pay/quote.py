@@ -23,7 +23,13 @@ def _from_pro(rpc_url=None):
         from solwhale_pro.rpc import Rpc  # type: ignore
     except ImportError:
         return None
-    return float(Pricer(Rpc()).sol_usd() or 0) or None
+    try:
+        rpc = Rpc(rpc_url) if rpc_url is not None else Rpc()
+        return float(Pricer(rpc).sol_usd() or 0) or None
+    except Exception:
+        # Fall back to the built-in reserve path. sol_usd then uses RpcClient(rpc_url),
+        # which still raises if the URL is missing or invalid.
+        return None
 
 
 def _from_rpc(rpc):
@@ -39,7 +45,7 @@ def _from_rpc(rpc):
 def sol_usd(rpc=None, now=None, rpc_url=None):
     """USD per SOL from Raydium pool reserves (or solwhale_pro.prices if importable)."""
     if os.environ.get("SWP_PRO_ROOT"):
-        p = _from_pro()
+        p = _from_pro(rpc_url)
         if p:
             return p
     if rpc is None:
