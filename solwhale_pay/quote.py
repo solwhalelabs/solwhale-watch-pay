@@ -36,7 +36,7 @@ def _from_rpc(rpc):
     return usdc / sol
 
 
-def sol_usd(rpc=None, now=None):
+def sol_usd(rpc=None, now=None, rpc_url=None):
     """USD per SOL from Raydium pool reserves (or solwhale_pro.prices if importable)."""
     if os.environ.get("SWP_PRO_ROOT"):
         p = _from_pro()
@@ -44,14 +44,14 @@ def sol_usd(rpc=None, now=None):
             return p
     if rpc is None:
         from .rpc import RpcClient
-        rpc = RpcClient()
+        rpc = RpcClient(rpc_url)
     return _from_rpc(rpc)
 
 
 def quote_sol(cfg, usdc_atomic, rpc=None, now=None, usd=None):
     """Return the SOL amount (lamports) due for a USDC list price, plus quote metadata."""
     now = int(now or time.time())
-    usd = float(usd if usd is not None else sol_usd(rpc))
+    usd = float(usd if usd is not None else sol_usd(rpc, rpc_url=cfg.rpc_url))
     if usd <= 0:
         raise QuoteError("SOL/USD quote was zero or missing")
     sol_atomic = int(round(usdc_atomic / usd * (10 ** 9) / (10 ** cfg.usdc_decimals)))

@@ -2,17 +2,44 @@
 import json
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
-DEFAULT_RPC = "https://api.mainnet-beta.solana.com"
+# Loopback HTTP is allowed so local test validators can be used. Everything else must be HTTPS.
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
 class RpcError(Exception):
     pass
 
 
+def validate_rpc_url(url):
+    """Return a stripped RPC URL, or raise ValueError.
+
+    A missing or empty URL is an error (no silent mainnet default). HTTPS is
+    required, except loopback HTTP for tests.
+    """
+    text = "" if url is None else str(url).strip()
+    if not text:
+        raise ValueError("RPC URL is missing or empty; set network.rpc_url or SOLANA_RPC_URL")
+    parsed = urllib.parse.urlparse(text)
+    scheme = (parsed.scheme or "").lower()
+    host = (parsed.hostname or "").lower()
+    if not host:
+        raise ValueError("RPC URL must include a host and use HTTPS (loopback HTTP is allowed for tests)")
+    if scheme == "https":
+        return text
+    if scheme == "http" and host in _LOOPBACK_HOSTS:
+        return text
+    raise ValueError("RPC URL must be HTTPS (loopback HTTP is allowed for tests)")
+
+
 class RpcClient:
-    def __init__(self, url=DEFAULT_RPC, timeout=20, retries=4, backoff=1.5):
+    def __init__(self, url, timeout=20, retries=4, backoff=1.5):
+        try:
+            url = validate_rpc_url(url)
+        except ValueError as e:
+            raise RpcError(str(e)) from e
         self.url, self.timeout, self.retries, self.backoff = url, timeout, retries, backoff
         self._id = 0
 

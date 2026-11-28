@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 
 from .base58 import is_valid_pubkey
+from .rpc import validate_rpc_url
 from .solanapay import str_to_atomic
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -75,7 +76,9 @@ class Config:
         self.tiers = {t["id"]: t for t in raw.get("tiers", [])}
         self.placeholder = bool(raw.get("placeholder", False))
         self.public_api = bool(raw.get("site", {}).get("public_api", False))
-        self.rpc_url = os.environ.get("SOLANA_RPC_URL") or raw.get("network", {}).get("rpc_url", "")
+        env_rpc = (os.environ.get("SOLANA_RPC_URL") or "").strip()
+        file_rpc = str((raw.get("network") or {}).get("rpc_url") or "").strip()
+        self.rpc_url = env_rpc or file_rpc
         self.data_dir = Path(os.environ.get("SWP_DATA_DIR") or (self.root / "data"))
         self.allow_placeholder = os.environ.get("SWP_ALLOW_PLACEHOLDER") == "1"
         pro = os.environ.get("SWP_PRO_ROOT") or (raw.get("delivery") or {}).get("pro_root") or ""
@@ -134,6 +137,10 @@ class Config:
         return int(self.overpay_notice.get(currency, 0))
 
     def validate(self):
+        try:
+            self.rpc_url = validate_rpc_url(self.rpc_url)
+        except ValueError as e:
+            raise ConfigError(str(e)) from e
         if not is_valid_pubkey(self.usdc_mint):
             raise ConfigError("payment.usdc_mint is not a valid mint address")
         if not self.tiers:
