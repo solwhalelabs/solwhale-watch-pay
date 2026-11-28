@@ -111,10 +111,10 @@
     if (!o.recipient || o.recipient === "PAUSED" || (cfg && cfg.recipient === "PAUSED") || !o.solana_pay_url) {
       q.hidden = true;
     } else {
-    try {
-      var qr = qrcode(0, "M"); qr.addData(o.solana_pay_url); qr.make();
-      q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // locally generated SVG, no remote data
-    } catch (e) { q.textContent = "QR unavailable; use the link."; }
+      try {
+        var qr = qrcode(0, "M"); qr.addData(o.solana_pay_url); qr.make();
+        q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // locally generated SVG, no remote data
+      } catch (e) { q.textContent = "QR unavailable; use the link."; }
     }
     $("o-paid").hidden = true; setMsg($("o-status"), "Waiting for payment.", false);
     $("order-box").scrollIntoView({ behavior: "smooth" });
