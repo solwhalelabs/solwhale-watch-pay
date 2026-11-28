@@ -56,7 +56,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="solwhale_pay", description=__doc__)
     ap.add_argument("--config", help="path to product.json (default: config/product.json or $SWP_CONFIG)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    n = sub.add_parser("new-order", help="create an order (operator CLI; email checkout; no public API)")
+    n = sub.add_parser("new-order", help="create an order (operator CLI; no public API)")
     n.add_argument("--tier", required=True)
     n.add_argument("--currency", required=True, choices=["USDC", "SOL"])
     n.add_argument("--contact", "--email", dest="contact", help="buyer delivery email")

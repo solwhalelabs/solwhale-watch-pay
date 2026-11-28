@@ -1,7 +1,7 @@
 # Operator runbook (launch mode)
 
 Launch mode is **online checkout + a poller on this box**. Customers order on the checkout page.
-The order Worker sends a signed intake message to the bot inbox (never a personal Gmail). Contact
+The order Worker sends a signed intake message to the bot inbox (never a personal email address). Contact
 addresses in this repo are `hello@solwhalelabs.com` and `support@solwhalelabs.com` (questions and refunds).
 You import the signed intake (or, for operator-created orders, use the CLI), poll the chain, then fulfil
 (via `solwhale_pro.fulfil` / `activate`). This sales-page tree does not call any API.
