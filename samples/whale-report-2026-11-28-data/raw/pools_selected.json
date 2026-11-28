@@ -1,0 +1,83 @@
+{
+ "pools": {
+  "2uoKbPEidR7KAMYtY4x7xdkHXWqYib5k4CutJauSL3Mc": {
+   "dex": "raydium-clmm",
+   "name": "JitoSOL / SOL 0.01%",
+   "reserve_in_usd": "1152208.7147",
+   "selected_for": [
+    "JitoSOL"
+   ],
+   "volume_h24_usd": "43241.1665252405"
+  },
+  "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv": {
+   "dex": "raydium-clmm",
+   "name": "SOL / USDC",
+   "reserve_in_usd": "5444790.0497",
+   "selected_for": [
+    "SOL"
+   ],
+   "volume_h24_usd": "8861786.6784725"
+  },
+  "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg": {
+   "dex": "raydium",
+   "name": "RAY / USDC",
+   "reserve_in_usd": "5494550.5036",
+   "selected_for": [
+    "RAY"
+   ],
+   "volume_h24_usd": "214213.216455163"
+  },
+  "AVs9TA4nWDzfPJE9gGVNJMVhcQy3V9PGazuz33BfG2RA": {
+   "dex": "raydium",
+   "name": "RAY / SOL",
+   "reserve_in_usd": "3435153.9889",
+   "selected_for": [
+    "RAY"
+   ],
+   "volume_h24_usd": "78622.0661609602"
+  },
+  "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg": {
+   "dex": "meteora",
+   "name": "JUP / SOL",
+   "reserve_in_usd": "1607979.637",
+   "selected_for": [
+    "JUP"
+   ],
+   "volume_h24_usd": "601155.98819777"
+  },
+  "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": {
+   "dex": "orca",
+   "name": "SOL / USDC",
+   "reserve_in_usd": "18021897.6385",
+   "selected_for": [
+    "SOL"
+   ],
+   "volume_h24_usd": "43882286.1122097"
+  },
+  "EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx": {
+   "dex": "raydium",
+   "name": "$WIF / SOL",
+   "reserve_in_usd": "3924810.1042",
+   "selected_for": [
+    "WIF"
+   ],
+   "volume_h24_usd": "289720.337940694"
+  },
+  "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp": {
+   "dex": "orca",
+   "name": "JitoSOL / SOL",
+   "reserve_in_usd": "3934120.6487",
+   "selected_for": [
+    "JitoSOL"
+   ],
+   "volume_h24_usd": "174269.459529821"
+  }
+ },
+ "pulled_at": "2026-11-28T20:18:34Z",
+ "rule": {
+  "first_n_returned": 4,
+  "per_token": 2,
+  "reserve_max_usd": 100000000,
+  "reserve_min_usd": 1000000
+ }
+}
