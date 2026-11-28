@@ -55,7 +55,7 @@ Send them, from the contact address:
 * for SOL: the quote is valid 15 minutes; after that the payment is held for review
 * that confirmation and delivery will come by email
 
-Do not ask them to connect a wallet to any page of ours.
+Never ask a buyer to connect a wallet anywhere except the checkout's own Pay button, and never ask for any signature other than that payment.
 
 ## 3. Poll the chain
 

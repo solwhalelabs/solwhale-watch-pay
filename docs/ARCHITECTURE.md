@@ -60,7 +60,7 @@ Known limits (by design, documented rather than hidden):
 * No private keys, seed phrases or signing anywhere. The code has no function that builds or sends a
   transaction (the optional `scripts/devnet_e2e.py` test is the only code that signs, with a throwaway
   in-memory key, and is not imported by the service).
-* The page never asks for a wallet connection. Payments are plain transfers via a `solana:` link/QR.
+* The report pages never connect to a wallet. The checkout's optional Wallet Standard pay is the only wallet connection. Payments can also be plain transfers via a `solana:` link/QR.
 * Order API: per-IP rate limit, pending-order cap, 4 KB body limit, strict input validation, no PII
   except an optional contact string; access code is withheld until paid; `Cache-Control: no-store`.
 * Page: strict CSP, all remote text rendered with `textContent`.

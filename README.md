@@ -9,7 +9,7 @@ records it for the team to fulfil by email.
 
 The receiving address is read from the JSON file in `payment.pay_to_file` (default: `config/pay_to.example.json`). Live operators may set `$SWP_PAY_TO_FILE`. The service refuses to start unless the address is the approved Sales account. `python3 -m solwhale_pay build-site` copies the loaded value into `site/config.json` for the page.
 
-* No private keys, no signing, no wallet connection. Payments are plain transfers via Solana Pay links/QR.
+* No private keys. Pay by Solana Pay link or QR, or connect a wallet on the checkout only to approve your own payment.
 * Python 3.9+ standard library only for the service. Free public RPC by default (`SOLANA_RPC_URL` overrides).
 * Architecture, matching rules and limits: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
