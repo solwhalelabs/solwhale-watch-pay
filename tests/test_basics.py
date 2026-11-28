@@ -404,7 +404,7 @@ class SalesPage(unittest.TestCase):
         ids = ["product-headline", "what", "products", "sample", "how-to-pay", "status", "faq", "disclaimer"]
         pos = [html.index(f'id="{i}"') for i in ids]
         self.assertEqual(pos, sorted(pos))
-        self.assertIn("On-chain Solana reports from public data", html)
+        self.assertIn("On-chain Solana reports from on-chain data", html)
         self.assertIn("not a full indexer", html)
         self.assertIn("not financial, investment, legal or tax advice", html.lower())
         self.assertNotIn("walletconnect", html.lower())

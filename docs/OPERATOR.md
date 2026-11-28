@@ -15,7 +15,7 @@ Set `SWP_DATA_DIR` to a directory outside the repo (order database and access re
 Set `SWP_PRO_ROOT` to the solwhale-pro tree used for live fulfilment if you want the
 in-process fulfil hook. Leave it unset to skip that hook. Do not commit a machine-specific
 path in this repo.
-Optional: `SOLANA_RPC_URL` (public RPC by default; a keyed URL stays in the environment only).
+Optional: `SOLANA_RPC_URL` (a free RPC by default; a keyed URL stays in the environment only).
 
 Email checkout is open (`placeholder` is false). `site.public_api` stays false: the sales page does not create orders. The CLI is how operator orders are created.
 

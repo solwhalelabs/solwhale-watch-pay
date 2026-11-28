@@ -1,7 +1,7 @@
 # Architecture
 
 ```
- Buyer's browser                      Verifier service (Python, stdlib)                 Solana (public RPC)
+ Buyer's browser                      Verifier service (Python, stdlib)                 Solana (free RPC)
  ┌────────────────────┐  POST /api/orders   ┌──────────────────────────────┐
  │ static sales page  │ ─────────────────▶ │ create order: id, random      │
  │ (GitHub Pages)     │ ◀───────────────── │ reference pubkey, memo        │
@@ -51,7 +51,7 @@ transaction can settle at most one order, even across restarts or races.
 Known limits (by design, documented rather than hidden):
 * Overpayment is accepted and credited, never sent back as cash.
 * There is no amount-only matching path. A payment of the list price alone cannot unlock an order.
-* The public RPC is rate-limited; the verifier retries with backoff, throttles on-demand checks and keeps
+* The free RPC is rate-limited; the verifier retries with backoff, throttles on-demand checks and keeps
   a scan cursor. A busy shop should use a free keyed RPC tier supplied via `SOLANA_RPC_URL`.
 * USDC to a recipient whose token account does not exist yet cannot be scanned for the memo path until the
   first USDC arrives (the reference path works regardless).
@@ -79,7 +79,7 @@ The receiving address is loaded from the JSON file in `payment.pay_to_file` (def
 
 
 ## Launch mode
-The public page does not call an API (`site.public_api` is false). Operators create orders with
+The sales page does not call an API (`site.public_api` is false). Operators create orders with
 `python3 -m solwhale_pay new-order`, email the Solana Pay link, and run `poll --once` on the box.
 Delivery is by email via `solwhale_pro.fulfil.fulfil_order` / `activate`. See docs/OPERATOR.md.
 
