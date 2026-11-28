@@ -47,7 +47,7 @@ A failing hook never un-pays an order. Record fields: `order_id, tier, tier_name
 signature, paid_at, access_code, contact, subject, access_expires_at`.
 
 ### Hosting
-The page can sit on GitHub Pages under sks1578; at launch it does not call a payment API. The verifier runs on the box (`poll --once`). See the operator runbook.
+The page can sit on GitHub Pages under SolWhale Labs; at launch it does not call a payment API. The verifier runs on the box (`poll --once`). See the operator runbook.
 
 ## Tests
 `python3 -m unittest discover -s tests -t .` runs the unit tests: base58/curve helpers, Solana Pay URL building,
@@ -63,7 +63,7 @@ devnet RPC currently refuses `requestAirdrop` (HTTP 410), so a local validator i
 No mainnet transactions are ever sent.
 
 ## Licence
-MIT, Copyright (c) 2026 sks1578, see `LICENSE`. `site/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
+MIT, Copyright (c) 2026 SolWhale Labs, see `LICENSE`. `site/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
 (MIT, © Kazuhiko Arase); "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
 
 Not financial advice. SolWhale Watch data is informational and may be incomplete.
