@@ -95,18 +95,27 @@
     $("o-id").textContent = o.order_id;
     $("o-amount").textContent = o.amount;
     $("o-cur").textContent = o.currency; $("o-cur2").textContent = o.currency;
-    $("o-link").href = o.solana_pay_url;
-    $("o-recipient").textContent = o.recipient;
+    if (!o.recipient || o.recipient === "PAUSED" || (cfg && cfg.recipient === "PAUSED")) {
+      $("o-link").removeAttribute("href"); $("o-link").hidden = true;
+      $("o-recipient").textContent = "(being updated, do not send)";
+    } else {
+      $("o-link").href = o.solana_pay_url;
+      $("o-recipient").textContent = o.recipient;
+    }
     $("o-memo").textContent = o.order_id;
     $("o-manual").textContent = o.manual_exact_amount || o.amount;
     var usdc = o.currency === "USDC";
     $("o-mint-dt").hidden = !usdc; $("o-mint-dd").hidden = !usdc;
     if (usdc) $("o-mint").textContent = o.mint;
     var q = $("o-qr"); q.textContent = "";
+    if (!o.recipient || o.recipient === "PAUSED" || (cfg && cfg.recipient === "PAUSED") || !o.solana_pay_url) {
+      q.hidden = true;
+    } else {
     try {
       var qr = qrcode(0, "M"); qr.addData(o.solana_pay_url); qr.make();
       q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // locally generated SVG, no remote data
     } catch (e) { q.textContent = "QR unavailable; use the link."; }
+    }
     $("o-paid").hidden = true; setMsg($("o-status"), "Waiting for payment.", false);
     $("order-box").scrollIntoView({ behavior: "smooth" });
     startPolling(o.order_id);
@@ -144,7 +153,15 @@
     var prod = c.product || {};
     if (prod.headline) $("product-headline").textContent = prod.headline;
     if (prod.summary) $("product-summary").textContent = prod.summary;
-    fillAll(".pay-recipient", c.recipient);
+    // Paused checkout: never treat "PAUSED" as a pay-to address, and do not expose a pay link or QR.
+    if (!c.recipient || c.recipient === "PAUSED") {
+      fillAll(".pay-recipient", "(being updated, do not send)");
+      var payLink = $("pay-link"); if (payLink) { payLink.removeAttribute("href"); payLink.hidden = true; }
+      var oLink = $("o-link"); if (oLink) { oLink.removeAttribute("href"); oLink.hidden = true; }
+      var oqr = $("o-qr"); if (oqr) { oqr.hidden = true; oqr.textContent = ""; }
+    } else {
+      fillAll(".pay-recipient", c.recipient);
+    }
     fillAll(".contact, #contact", prod.contact);
     if (prod.contact) {
       document.querySelectorAll(".contact-link").forEach(function (a) { a.href = "mailto:" + prod.contact; });
