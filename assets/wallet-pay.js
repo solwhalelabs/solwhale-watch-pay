@@ -28,6 +28,7 @@
   };
 
   var cfg = null, req = null, wallets = [], sel = null, account = null, busy = false, paidOrders = {};
+  var solCheck = null, priceSeq = 0;   // SOL amount check against config tiers at the live SOL price
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function msg(text, kind) { var m = $("wp-msg"); m.textContent = text || ""; m.className = "msg" + (kind === "err" ? " err" : kind === "ok" ? " ok" : ""); }
@@ -50,7 +51,7 @@
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params }) })
         .then(function (r) { if (!r.ok) throw new Error("rpc http " + r.status); return r.json(); })
         .then(function (j) { if (j.error) { var e = new Error(j.error.message || "rpc error"); e.rpc = true; throw e; } return j.result; })
-        .catch(function (e) { if (!e.rpc && ++i < urls.length) return attempt(); throw e; });
+        .catch(function (e) { if ((!e.rpc || method !== "sendTransaction") && ++i < urls.length) return attempt(); throw e; });
     }
     return attempt();
   }
@@ -142,9 +143,29 @@
   }
 
   // ---- order link ----
+  function tierText() {
+    if (!req) return "";
+    if (req.currency === "USDC") return req.tier ? "Matches: " + req.tier.name + " (" + req.tier.usdc + " USDC)" : "";
+    if (!solCheck) return "Checking the SOL price…";
+    if (solCheck.priceChecked) return "Matches: " + solCheck.tier.name + " (" + solCheck.tier.usdc + " USDC at about $" + solCheck.solUsd.toFixed(2) + "/SOL)";
+    return "Could not read the live SOL price, so only the 0.5 SOL limit was checked. Compare the amount with your order email before you pay.";
+  }
+  function checkSolPrice() {
+    var seq = ++priceSeq, r = req;
+    var p = cfg.cluster === "mainnet-beta"
+      ? rpc("getMultipleAccounts", [[C.RAYDIUM_SOL_VAULT, C.RAYDIUM_USDC_VAULT], { encoding: "jsonParsed", commitment: "confirmed" }])
+          .then(function (x) { return C.solUsdFromVaults(x.value[0], x.value[1]); }).catch(function () { return null; })
+      : Promise.resolve(null); // test clusters have no Raydium pool: cap only, with the warning
+    p.then(function (usd) {
+      if (seq !== priceSeq || r !== req) return;
+      try { solCheck = C.matchSolTier(cfg, r.amountAtomic, usd); }
+      catch (e) { solCheck = null; req = null; $("wp-order").hidden = true; msg(e.message, "err"); }
+      renderState();
+    });
+  }
   function readLink() {
     var v = $("wp-link").value;
-    req = null; $("wp-order").hidden = true;
+    req = null; solCheck = null; priceSeq++; $("wp-order").hidden = true;
     if (!v.trim()) { renderState(); return; }
     try {
       req = C.parseSolanaPayLink(v, cfg);
@@ -155,6 +176,7 @@
       $("wp-o-solnote").hidden = req.currency !== "SOL";
       $("wp-order").hidden = false;
       msg(paidOrders[req.orderId] ? "A payment for this order was already sent from this page." : "");
+      if (req.currency === "SOL") checkSolPrice();
     } catch (e) { msg(e.message, "err"); }
     renderState();
   }
@@ -165,7 +187,11 @@
     $("wp-connected").hidden = !connected;
     if (connected) { $("wp-addr").textContent = short(account.address); $("wp-wname").textContent = sel.name; }
     var pay = $("wp-pay");
-    pay.disabled = !(connected && req && !busy && !paidOrders[req.orderId]);
+    var amountOk = req && (req.currency === "USDC" ? !!req.tier : !!solCheck);
+    pay.disabled = !(connected && amountOk && !busy && !paidOrders[req.orderId]);
+    var tt = $("wp-pay-tier"), tx = tierText();
+    if (tt) { tt.textContent = tx; tt.hidden = !tx; tt.className = "wp-tier" + (req && req.currency === "SOL" && solCheck && !solCheck.priceChecked ? " warn" : ""); }
+    var ot = $("wp-o-tier"); if (ot) ot.textContent = tx;
     pay.textContent = req ? "Pay " + req.amount + " " + req.currency : "Pay";
     var big = $("wp-pay-amount");
     if (big) { big.textContent = req ? req.amount + " " + req.currency : ""; big.hidden = !req; }
@@ -176,18 +202,17 @@
     if (!account || !req || busy) return;
     if (paidOrders[req.orderId]) { msg("A payment for this order was already sent from this page.", "err"); return; }
     busy = true; renderState(); msg("Preparing your payment…");
-    var ctx = { payer: account.address, req: req, cfg: cfg, recentBlockhash: null, recipientAtaExists: true };
+    var ctx = { payer: account.address, req: req, cfg: cfg, recentBlockhash: null, recipientAtaExists: true, solCheck: solCheck };
     var mint = req.currency === "USDC" ? C.expectedUsdcMint(cfg) : null;
     var pre = Promise.resolve();
     if (mint) {
       pre = Promise.all([C.associatedTokenAddress(ctx.payer, mint), C.associatedTokenAddress(C.SALES_SOL, mint)]).then(function (a) {
-        return Promise.all([
-          rpc("getTokenAccountBalance", [a[0], { commitment: "confirmed" }]).catch(function () { return null; }),
-          rpc("getAccountInfo", [a[1], { encoding: "base64", commitment: "confirmed" }])
-        ]).then(function (r) {
-          var bal = r[0] && r[0].value ? BigInt(r[0].value.amount) : 0n;
+        // One non-indexed read (public nodes refuse getTokenAccountBalance without a token).
+        return rpc("getMultipleAccounts", [[a[0], a[1]], { encoding: "jsonParsed", commitment: "confirmed" }]).then(function (r) {
+          var ta = C.tokenAmountOf(r.value[0]);
+          var bal = ta && typeof ta.amount === "string" ? BigInt(ta.amount) : 0n;
           if (bal < req.amountAtomic) throw new Error("this wallet does not hold " + req.amount + " USDC in its USDC token account");
-          ctx.recipientAtaExists = !!(r[1] && r[1].value);
+          ctx.recipientAtaExists = !!r.value[1];
         });
       });
     }

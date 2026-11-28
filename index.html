@@ -190,6 +190,7 @@
                 <dl>
                   <dt>Order ID</dt><dd><code id="wp-o-id"></code></dd>
                   <dt>Amount</dt><dd><strong id="wp-o-amount"></strong></dd>
+                  <dt>Product</dt><dd id="wp-o-tier"></dd>
                   <dt>To (Sales address)</dt><dd><code id="wp-o-to"></code></dd>
                   <dt>Reference</dt><dd><code id="wp-o-ref"></code></dd>
                 </dl>
@@ -205,6 +206,7 @@
                 <button type="button" class="btn btn-primary" id="wp-pay" disabled>Pay</button>
                 <span id="wp-pay-amount" class="wp-amount-big" aria-live="polite" hidden></span>
               </div>
+              <p id="wp-pay-tier" class="wp-tier" hidden></p>
               <p class="muted small">Your wallet shows one transfer of the exact order amount to the Sales address, with the order ID as a memo. Nothing is sent until you approve it there.</p>
             </li>
           </ol>

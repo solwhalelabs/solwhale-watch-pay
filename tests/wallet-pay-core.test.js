@@ -6,7 +6,9 @@ const C = require("../assets/wallet-pay-core.js");
 
 const rnd = () => C.b58encode(crypto.randomBytes(32));
 const OTHER = rnd(), PAYER = rnd(), REF = rnd(), BH = rnd();
-const MAIN = { cluster: "mainnet-beta", recipient: C.SALES_SOL, usdc_mint: C.MAINNET_USDC_MINT };
+const SHIPPED = require("../config.json");   // tiers/prices come from the shipped product config
+const MAIN = { cluster: "mainnet-beta", recipient: C.SALES_SOL, usdc_mint: C.MAINNET_USDC_MINT, tiers: SHIPPED.tiers };
+const SOL_USD = 87;                          // test price: 0.034512 SOL ~= 3.00 USDC (token report)
 const SOL_LINK = `solana:${C.SALES_SOL}?amount=0.034512&reference=${REF}&label=SolWhale%20Watch&message=Wallet%20report&memo=SWP-ABCD1234`;
 const USDC_LINK = `solana:${C.SALES_SOL}?amount=5&spl-token=${C.MAINNET_USDC_MINT}&reference=${REF}&label=SolWhale%20Watch&memo=SWP-ABCD1234`;
 let n = 0;
@@ -48,7 +50,7 @@ const rejects = (p, re) => assert.rejects(p, re);
   // ---- amount caps (FIX round) ----
   const withAmt = (link, a) => link.replace(/amount=[^&]+/, "amount=" + a);
   await t("caps are named constants: 12 USDC and 0.5 SOL", () => { assert.strictEqual(C.MAX_USDC_ATOMIC, 12000000n); assert.strictEqual(C.MAX_SOL_LAMPORTS, 500000000n); });
-  await t("USDC at the cap (12) is accepted", () => assert.strictEqual(C.parseSolanaPayLink(withAmt(USDC_LINK, "12"), MAIN).amountAtomic, 12000000n));
+  await t("USDC at the cap (12, = 5-credit bundle) is accepted", () => assert.strictEqual(C.parseSolanaPayLink(withAmt(USDC_LINK, "12"), MAIN).amountAtomic, 12000000n));
   await t("USDC over the cap (12.000001, 13) is refused", () => {
     assert.throws(() => C.parseSolanaPayLink(withAmt(USDC_LINK, "12.000001"), MAIN), /above the largest order/);
     assert.throws(() => C.parseSolanaPayLink(withAmt(USDC_LINK, "13"), MAIN), /above the largest order/);
@@ -67,13 +69,60 @@ const rejects = (p, re) => assert.rejects(p, re);
   });
   await t("build and verify also refuse an over-cap req (defence in depth)", async () => {
     const r = { ...C.parseSolanaPayLink(SOL_LINK, MAIN), amountAtomic: 500000001n };
-    await rejects(Promise.resolve().then(() => C.buildPaymentMessage({ payer: PAYER, req: r, cfg: MAIN, recentBlockhash: BH })), /above the largest order/);
-    await rejects(C.verifyPaymentMessage(new Uint8Array(0), { payer: PAYER, req: r, cfg: MAIN }), /above the largest order/);
+    await rejects(Promise.resolve().then(() => C.buildPaymentMessage({ payer: PAYER, req: r, cfg: MAIN, recentBlockhash: BH, solCheck: { priceChecked: false } })), /above the largest order/);
+    await rejects(C.verifyPaymentMessage(new Uint8Array(0), { payer: PAYER, req: r, cfg: MAIN, solCheck: { priceChecked: false } }), /above the largest order/);
+    const u = { ...C.parseSolanaPayLink(USDC_LINK, MAIN), amountAtomic: 4000000n };
+    await rejects(Promise.resolve().then(() => C.buildPaymentMessage({ payer: PAYER, req: u, cfg: MAIN, recentBlockhash: BH })), /not the price/);
+  });
+
+  // ---- amount must come from the product config (FIX round, TM addition) ----
+  await t("shipped config.json tiers are 5 / 3 / 12 / 9 USDC", () => assert.deepStrictEqual(SHIPPED.tiers.map(x => x.prices.USDC), ["5.00", "3.00", "12.00", "9.00"]));
+  await t("USDC: each exact tier price is accepted and names its tier", () => {
+    for (const [a, id] of [["5", "wallet_report"], ["5.00", "wallet_report"], ["3", "token_report"], ["12", "bundle_5"], ["9", "alerts_30d"]])
+      assert.strictEqual(C.parseSolanaPayLink(withAmt(USDC_LINK, a), MAIN).tier.id, id);
+  });
+  await t("USDC: an amount that is not a tier price is refused (1, 4, 5.01, 8.99, 0.000001)", () => {
+    for (const a of ["1", "4", "5.01", "8.99", "0.000001"]) assert.throws(() => C.parseSolanaPayLink(withAmt(USDC_LINK, a), MAIN), /not the price of any product/);
+  });
+  await t("USDC: a config with no tiers refuses everything", () => assert.throws(() => C.parseSolanaPayLink(USDC_LINK, { ...MAIN, tiers: [] }), /not the price/));
+  await t("SOL: a quote near a tier at the live price matches that tier", () => {
+    const r = C.matchSolTier(MAIN, 34512000n, SOL_USD);
+    assert.strictEqual(r.priceChecked, true); assert.strictEqual(r.tier.id, "token_report");
+  });
+  await t("SOL: band edges 0.5x and 2x of the smallest tier are accepted; just outside is refused", () => {
+    const lam3 = 3 / SOL_USD * 1e9;           // lamports for the 3 USDC tier
+    assert.ok(C.matchSolTier(MAIN, BigInt(Math.ceil(lam3 * 0.5)), SOL_USD).priceChecked);
+    assert.throws(() => C.matchSolTier(MAIN, BigInt(Math.floor(lam3 * 0.49)), SOL_USD), /does not match any product/);
+    const lam12 = 12 / SOL_USD * 1e9;          // largest tier
+    assert.ok(C.matchSolTier(MAIN, BigInt(Math.floor(lam12 * 2)), SOL_USD).priceChecked);
+    assert.throws(() => C.matchSolTier(MAIN, BigInt(Math.ceil(lam12 * 2.02)), SOL_USD), /does not match any product/);
+  });
+  await t("SOL: a tiny or oversized SOL amount is refused at the live price", () => {
+    assert.throws(() => C.matchSolTier(MAIN, 1000000n, SOL_USD), /does not match/);      // 0.001 SOL ~ $0.09
+    assert.throws(() => C.matchSolTier(MAIN, 400000000n, SOL_USD), /does not match/);    // 0.4 SOL ~ $35
+  });
+  await t("SOL: no live price -> cap only (priceChecked false), cap still enforced", () => {
+    for (const p of [null, undefined, NaN, 0, -1]) assert.strictEqual(C.matchSolTier(MAIN, 1000000n, p).priceChecked, false);
+    assert.throws(() => C.matchSolTier(MAIN, 500000001n, null), /above the largest order/);
+  });
+  await t("SOL: build refuses without a price/band check result", () =>
+    rejects(Promise.resolve().then(() => C.buildPaymentMessage({ payer: PAYER, req: C.parseSolanaPayLink(SOL_LINK, MAIN), cfg: MAIN, recentBlockhash: BH })), /not been checked/));
+  await t("SOL: build re-checks the band (a solCheck at another price can't smuggle an amount)", () => {
+    const r = C.parseSolanaPayLink(withAmt(SOL_LINK, "0.4"), MAIN);
+    return rejects(Promise.resolve().then(() => C.buildPaymentMessage({ payer: PAYER, req: r, cfg: MAIN, recentBlockhash: BH, solCheck: { priceChecked: true, solUsd: SOL_USD } })), /does not match/);
+  });
+  await t("solUsdFromVaults reads Raydium vault balances and rejects junk", () => {
+    const v = (x) => ({ value: { uiAmountString: String(x) } });
+    assert.strictEqual(C.solUsdFromVaults(v(1000), v(87000)), 87);
+    assert.strictEqual(C.solUsdFromVaults(v(0), v(87000)), null);
+    assert.strictEqual(C.solUsdFromVaults(null, v(1)), null);
+    const acct = (x) => ({ data: { parsed: { info: { tokenAmount: { amount: "0", uiAmountString: String(x) } } } } });
+    assert.strictEqual(C.solUsdFromVaults(acct(2000), acct(174000)), 87);   // getMultipleAccounts jsonParsed shape
   });
 
   // ---- building + allowlist ----
   const solReq = C.parseSolanaPayLink(SOL_LINK, MAIN), usdcReq = C.parseSolanaPayLink(USDC_LINK, MAIN);
-  const solCtx = { payer: PAYER, req: solReq, cfg: MAIN, recentBlockhash: BH, recipientAtaExists: true };
+  const solCtx = { payer: PAYER, req: solReq, cfg: MAIN, recentBlockhash: BH, recipientAtaExists: true, solCheck: C.matchSolTier(MAIN, solReq.amountAtomic, SOL_USD) };
   const usdcCtx = { ...solCtx, req: usdcReq };
   await t("builds a SOL transfer: memo + SystemProgram.transfer, reference read-only", async () => {
     const m = await C.buildPaymentMessage(solCtx), d = C.decodeMessage(m);

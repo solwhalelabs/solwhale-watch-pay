@@ -26,6 +26,12 @@
   // prefill a large payment). Top tier is 12 USDC; SOL cap leaves margin over 12 USDC at current rates.
   var MAX_USDC_ATOMIC = 12000000n;     // 12 USDC
   var MAX_SOL_LAMPORTS = 500000000n;   // 0.5 SOL
+  // The amount must come from the product config: USDC must equal a tier price exactly; a SOL quote
+  // must sit within SOL_BAND_MIN..SOL_BAND_MAX of a tier price converted at the live SOL/USD price.
+  var SOL_BAND_MIN = 0.5, SOL_BAND_MAX = 2;
+  // Live SOL/USD: the same on-chain source as the poller's quote (Raydium AMM v4 SOL/USDC pool reserves).
+  var RAYDIUM_SOL_VAULT = "DQyrAcCrDXQ7NeoqGgDCZwBvWDcYmFCjSb9JtteuvPpz";
+  var RAYDIUM_USDC_VAULT = "HLmqeL62xR1QoZ1HKKbXRrdN1p3phKpxRMb2VVopvBBz";
 
   var SYSTEM_PROGRAM = "11111111111111111111111111111111";
   var TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -132,8 +138,10 @@
     if (!amountStr) throw PayError("the link has no amount");
     var atomic = toAtomic(amountStr, decimals);
     assertUnderCap(currency, atomic);
-    return { recipient: m[1], currency: currency, mint: mint, decimals: decimals, amount: amountStr,
-             amountAtomic: atomic, reference: reference, orderId: memo };
+    var out = { recipient: m[1], currency: currency, mint: mint, decimals: decimals, amount: amountStr,
+             amountAtomic: atomic, reference: reference, orderId: memo, tier: null };
+    if (currency === "USDC") out.tier = matchUsdcTier(cfg, atomic);
+    return out;
   }
   function assertUnderCap(currency, atomic) {
     var cap = currency === "USDC" ? MAX_USDC_ATOMIC : currency === "SOL" ? MAX_SOL_LAMPORTS : null;
@@ -141,6 +149,59 @@
     if (typeof atomic !== "bigint" || atomic > cap)
       throw PayError("refusing to pay: the amount is above the largest order (" + fromAtomic(cap, currency === "USDC" ? USDC_DECIMALS : SOL_DECIMALS) + " " + currency + "). Check your order email.");
     return atomic;
+  }
+  function tierUsdcAtomic(t) {
+    var p = t && t.prices && t.prices.USDC;
+    if (typeof p !== "string") return null;
+    try { return toAtomic(p, USDC_DECIMALS); } catch (e) { return null; }
+  }
+  function tiers(cfg) { return (cfg && Array.isArray(cfg.tiers)) ? cfg.tiers : []; }
+  // USDC: the amount must be EXACTLY one of the config tier prices.
+  function matchUsdcTier(cfg, atomic) {
+    var hit = tiers(cfg).filter(function (t) { return tierUsdcAtomic(t) === atomic; })[0];
+    if (!hit) throw PayError("refusing to pay: " + fromAtomic(atomic, USDC_DECIMALS) + " USDC is not the price of any product. Check your order email.");
+    return { id: hit.id, name: hit.name, usdc: hit.prices.USDC };
+  }
+  // SOL: within the band of a tier price at solUsd (USD per SOL). Returns the closest tier, or throws.
+  // solUsd null/invalid => no band check possible; caller shows a warning (cap still applies).
+  function matchSolTier(cfg, lamports, solUsd) {
+    assertUnderCap("SOL", lamports);
+    if (!(typeof solUsd === "number" && isFinite(solUsd) && solUsd > 0)) return { tier: null, priceChecked: false };
+    var best = null;
+    tiers(cfg).forEach(function (t) {
+      var u = tierUsdcAtomic(t); if (u === null) return;
+      var expected = Number(u) / 1e6 / solUsd * 1e9;          // lamports for this tier at solUsd
+      var ratio = Number(lamports) / expected;
+      if (ratio >= SOL_BAND_MIN && ratio <= SOL_BAND_MAX) {
+        var dist = Math.abs(Math.log(ratio));
+        if (!best || dist < best.dist) best = { dist: dist, ratio: ratio, t: t };
+      }
+    });
+    if (!best) throw PayError("refusing to pay: " + fromAtomic(lamports, SOL_DECIMALS) + " SOL does not match any product price at the current SOL price. Check your order email.");
+    return { tier: { id: best.t.id, name: best.t.name, usdc: best.t.prices.USDC }, priceChecked: true, ratio: best.ratio, solUsd: solUsd };
+  }
+  // Token amount from a jsonParsed account (getMultipleAccounts value item) or a getTokenAccountBalance result.
+  function tokenAmountOf(x) {
+    if (!x) return null;
+    var ta = (x.value && x.value.uiAmountString !== undefined) ? x.value
+      : (x.data && x.data.parsed && x.data.parsed.info && x.data.parsed.info.tokenAmount) || null;
+    return ta && typeof ta.amount === "string" ? ta : (ta && ta.uiAmountString !== undefined ? ta : null);
+  }
+  // Price from the two Raydium vault accounts (jsonParsed). null if unusable.
+  function solUsdFromVaults(solRes, usdcRes) {
+    try {
+      var s = parseFloat(tokenAmountOf(solRes).uiAmountString), u = parseFloat(tokenAmountOf(usdcRes).uiAmountString);
+      if (!(s > 0 && u > 0)) return null;
+      var p = u / s; return (isFinite(p) && p > 1 && p < 100000) ? p : null;
+    } catch (e) { return null; }
+  }
+  // Full amount policy, used by build and verify too. solCheck: result of matchSolTier, or undefined.
+  function assertAmountAllowed(cfg, req, solCheck) {
+    assertUnderCap(req.currency, req.amountAtomic);
+    if (req.currency === "USDC") return matchUsdcTier(cfg, req.amountAtomic);
+    if (!solCheck) throw PayError("SOL amount has not been checked against the product prices");
+    if (solCheck.priceChecked) return matchSolTier(cfg, req.amountAtomic, solCheck.solUsd).tier;
+    return null; // no live price: cap only (the page shows a warning)
   }
   function expectedUsdcMint(cfg) {
     if (cfg.cluster === "mainnet-beta") {
@@ -281,7 +342,7 @@
     pubkeyBytes(ctx.payer);
     if (ctx.payer === SALES_SOL) throw PayError("payer and recipient are the same");
     if (req.reference === ctx.payer) throw PayError("reference must not be the payer");
-    assertUnderCap(req.currency, req.amountAtomic);
+    assertAmountAllowed(cfg, req, ctx.solCheck);
     var ixsP;
     if (req.currency === "SOL") {
       var data = concat([Uint8Array.of(2, 0, 0, 0), u64le(req.amountAtomic)]);
@@ -319,7 +380,7 @@
     var req = ctx.req, cfg = ctx.cfg;
     return Promise.resolve().then(function () {
       assertSalesRecipient(cfg.recipient);
-      assertUnderCap(req.currency, req.amountAtomic);
+      assertAmountAllowed(cfg, req, ctx.solCheck);
       var d = decodeMessage(msg);
       if (d.header.numRequiredSignatures !== 1) throw PayError("only the buyer may sign");
       if (d.keys[0] !== ctx.payer) throw PayError("fee payer is not the connected wallet");
@@ -396,6 +457,8 @@
   return {
     SALES_SOL: SALES_SOL, SALES_EVM: SALES_EVM, MAINNET_USDC_MINT: MAINNET_USDC_MINT,
     MAX_USDC_ATOMIC: MAX_USDC_ATOMIC, MAX_SOL_LAMPORTS: MAX_SOL_LAMPORTS, assertUnderCap: assertUnderCap,
+    SOL_BAND_MIN: SOL_BAND_MIN, SOL_BAND_MAX: SOL_BAND_MAX, RAYDIUM_SOL_VAULT: RAYDIUM_SOL_VAULT, RAYDIUM_USDC_VAULT: RAYDIUM_USDC_VAULT,
+    matchUsdcTier: matchUsdcTier, matchSolTier: matchSolTier, solUsdFromVaults: solUsdFromVaults, tokenAmountOf: tokenAmountOf, assertAmountAllowed: assertAmountAllowed,
     PROGRAMS: { SYSTEM: SYSTEM_PROGRAM, TOKEN: TOKEN_PROGRAM, ATA: ATA_PROGRAM, MEMO: MEMO_PROGRAM },
     b58encode: b58encode, b58decode: b58decode, isPubkey: isPubkey, isOnCurve: isOnCurve,
     assertSalesRecipient: assertSalesRecipient, assertSalesRecipientEvm: assertSalesRecipientEvm,
