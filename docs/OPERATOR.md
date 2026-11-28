@@ -17,7 +17,7 @@ in-process fulfil hook. Leave it unset to skip that hook. Do not commit a machin
 path in this repo.
 Optional: `SOLANA_RPC_URL` (public RPC by default; a keyed URL stays in the environment only).
 
-Public checkout stays closed while `placeholder` is true. The CLI still creates operator orders.
+Email checkout is open (`placeholder` is false). `site.public_api` stays false: the sales page does not create orders. The CLI is how operator orders are created.
 
 ## 1. Create an order
 

@@ -56,7 +56,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="solwhale_pay", description=__doc__)
     ap.add_argument("--config", help="path to product.json (default: config/product.json or $SWP_CONFIG)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    n = sub.add_parser("new-order", help="create an order (operator CLI; public checkout stays closed)")
+    n = sub.add_parser("new-order", help="create an order (operator CLI; email checkout; no public API)")
     n.add_argument("--tier", required=True)
     n.add_argument("--currency", required=True, choices=["USDC", "SOL"])
     n.add_argument("--contact", "--email", dest="contact", help="buyer delivery email")
@@ -159,7 +159,7 @@ def main(argv=None):
         print(json.dumps(res, indent=2))
         return 0 if res.get("ok") else 1
     elif args.cmd == "serve":
-        print("warning: serve is not the launch mode; public_api is false and checkout stays closed", file=sys.stderr)
+        print("warning: serve is not the launch mode; public_api is false; orders are created with the CLI", file=sys.stderr)
         httpd = serve(cfg, store, verifier, args.host, args.port, serve_site=args.site)
         threading.Thread(target=poll_loop, args=(verifier, args.interval), daemon=True).start()
         print(f"listening on http://{args.host}:{args.port} (orders_open={cfg.orders_allowed()})", file=sys.stderr)

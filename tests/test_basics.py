@@ -117,8 +117,9 @@ class ConfigTests(unittest.TestCase):
 
     def test_default_config_valid_and_placeholder(self):
         cfg = config_mod.load()
-        self.assertTrue(cfg.placeholder)
-        self.assertFalse(cfg.orders_allowed())
+        self.assertFalse(cfg.placeholder)
+        self.assertTrue(cfg.orders_allowed())
+        self.assertFalse(cfg.public_api)
         self.assertEqual(cfg.recipient, RECIPIENT)
 
     def test_site_config_in_sync(self):
@@ -369,12 +370,17 @@ class SalesPage(unittest.TestCase):
                 offenders.append(str(p.relative_to(self.ROOT)))
         self.assertEqual(offenders, [], f"receiving address hardcoded in {offenders}")
 
-    def test_checkout_closed_wording_on_page(self):
+    def test_checkout_open_email_only_wording(self):
         html = (self.ROOT / "site" / "index.html").read_text()
-        self.assertGreaterEqual(html.lower().count("checkout is not open yet"), 3)
-        self.assertIn("Do not send funds until checkout opens", html)
-        self.assertTrue(config_mod.load().placeholder)
-        self.assertFalse(config_mod.load().orders_allowed())
+        low = html.lower()
+        self.assertNotIn("checkout is not open yet", low)
+        self.assertNotIn("do not send funds until checkout opens", low)
+        self.assertNotIn("not for sale until checkout opens", low)
+        self.assertIn("Email 58av4qa1@mail.grokbot.com naming the product and any wallet, mint, or delivery email it needs.", html)
+        self.assertIn("The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount.", html)
+        self.assertIn("Do not send funds until your order email shows", html)
+        self.assertFalse(config_mod.load().placeholder)
+        self.assertTrue(config_mod.load().orders_allowed())
         self.assertFalse(config_mod.load().public_api)
         self.assertFalse(hasattr(config_mod.load(), "unique_fallback") and config_mod.load().unique_fallback)
         self.assertIn("58av4qa1@mail.grokbot.com", html)

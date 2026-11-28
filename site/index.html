@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <title>SolWhale Watch</title>
-<meta name="description" content="On-chain Solana reports, no wallet connect. One-off wallet-intelligence and token due-diligence reports from public Solana data. Not a full indexer. Not financial advice. Checkout is not open yet.">
+<meta name="description" content="On-chain Solana reports, no wallet connect. One-off wallet-intelligence and token due-diligence reports from public Solana data. Not a full indexer. Not financial advice.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="draft-banner" class="banner">Checkout is not open yet. Do not send funds until checkout opens and your order email shows the receiving address and an exact amount.</div>
+<div id="draft-banner" class="banner">Email 58av4qa1@mail.grokbot.com naming the product and any wallet, mint, or delivery email it needs. The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount. Do not send funds until your order email shows the receiving address and an exact amount.</div>
 
 <header class="hero">
   <div class="wrap">
@@ -33,7 +33,7 @@
   <section id="products">
     <h2>Products and prices</h2>
     <p>Prices below are in USDC. SOL is accepted at the on-chain SOL/USD rate (Raydium SOL/USDC pool reserves) quoted in your order email; that SOL quote is valid for 15 minutes.</p>
-    <p class="notice"><strong>Checkout is not open yet.</strong> The receiving address will be <code class="pay-recipient">AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6</code> (Solana, USDC or SOL). Do not send funds until checkout opens and your order email shows this address and an exact amount.</p>
+    <p class="notice">The receiving address is <code class="pay-recipient">AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6</code> (Solana, USDC or SOL). Do not send funds until your order email shows this address and an exact amount.</p>
 
     <article class="card">
       <h3>Wallet intelligence report — 5 USDC</h3>
@@ -57,7 +57,7 @@
       <h3>Whale alerts — 9 USDC for 30 days</h3>
       <p>A 30-day plan for sampled whale-movement alerts. There is no auto-renew. Alerts are a sample, not a complete or real-time feed: the default poll checks the latest 8 finalized blocks. Detection is heuristic (a swap leg or internal move can look like a transfer). Only priced assets (SOL, USDC, USDT, PYUSD) trigger alerts.</p>
       <p><strong>What's delivered and how:</strong> one email digest per day, sent by the team. A web page for alerts is not built yet. If a digest day is missed, that day is credited as an extra plan day.</p>
-      <p>Include a delivery email in your order email. This plan is not for sale until checkout opens.</p>
+      <p>Include a delivery email in your order email.</p>
     </article>
     <div id="tiers" class="cards" hidden></div>
   </section>
@@ -100,14 +100,13 @@
 
   <section id="how-to-pay">
     <h2>How to pay</h2>
-    <p><strong>Checkout is not open yet.</strong> When it is, the steps are:</p>
     <ol>
       <li>Email <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span class="contact">58av4qa1@mail.grokbot.com</span></a> saying which product you want and, for a report, the wallet or mint address. For credits or alerts, include the email the team should use.</li>
       <li>The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount in USDC or SOL.</li>
       <li>Pay using that link, or include the order ID as the memo, sending to <code class="pay-recipient">AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6</code> on Solana mainnet-beta. You never connect your wallet to us.</li>
       <li>The SolWhale Watch team confirms the payment and delivers the report or alert access as described for that product.</li>
     </ol>
-    <p>A payment without the link's reference or the order-ID memo cannot be matched automatically. Do not send funds until checkout opens and your order email shows this address and an exact amount.</p>
+    <p>A payment without the link's reference or the order-ID memo cannot be matched automatically. Do not send funds until your order email shows this address and an exact amount.</p>
 
     <form id="order-form" hidden>
       <label>Product
@@ -125,7 +124,7 @@
       <label>Delivery email
         <input id="f-contact" type="email" maxlength="64" autocomplete="email">
       </label>
-      <button type="submit" id="f-go" disabled>Checkout is not open yet</button>
+      <button type="submit" id="f-go" disabled>Email to order</button>
       <p id="f-msg" class="msg" role="status"></p>
       <div id="pay-box" hidden>
         <p>Amount: <strong id="pay-amount"></strong></p>
@@ -197,7 +196,7 @@
     <p>Contact: <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span id="contact" class="contact">58av4qa1@mail.grokbot.com</span></a></p>
   </section>
 </main>
-<footer class="wrap muted small">SolWhale Watch · Checkout is not open yet · MIT-licensed payment tooling · QR code library: qrcode-generator (MIT, Kazuhiko Arase)</footer>
+<footer class="wrap muted small">SolWhale Watch · MIT-licensed payment tooling · QR code library: qrcode-generator (MIT, Kazuhiko Arase)</footer>
 
 <script src="qrcode.js"></script>
 <script src="app.js"></script>

@@ -1,6 +1,6 @@
 {
-  "_comment": "Receiving address is read from payment.pay_to_file (default: config/pay_to.example.json). Live operators may set SWP_PAY_TO_FILE. The loaded address must be the approved Sales account; there is no allowlist bypass. placeholder=true keeps public checkout closed; the operator CLI can still create orders for the email-based launch flow. Matching is by reference or memo only (no amount-based matching, no config switch). site.public_api stays false. Refund policy is the wording in product.refund_policy. Fulfilment of reports uses SWP_PRO_ROOT when set; this file does not store a machine-specific path.",
-  "placeholder": true,
+  "_comment": "Receiving address is read from payment.pay_to_file (default: config/pay_to.example.json). Live operators may set SWP_PAY_TO_FILE. The loaded address must be the approved Sales account; there is no allowlist bypass. placeholder=false opens email checkout; site.public_api stays false so the page does not create orders. The operator CLI creates orders for the email-based launch flow. Matching is by reference or memo only (no amount-based matching, no config switch). Refund policy is the wording in product.refund_policy. Fulfilment of reports uses SWP_PRO_ROOT when set; this file does not store a machine-specific path.",
+  "placeholder": false,
   "product": {
     "name": "SolWhale Watch",
     "headline": "On-chain Solana reports, no wallet connect",
