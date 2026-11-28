@@ -30,7 +30,7 @@ The receiving address is read from solwhale-pro `product.json` (`pay_to`), not s
 ```bash
 python3 -m unittest discover -s tests -t .          # unit tests (no network needed)
 python3 -m solwhale_pay build-site                  # regenerate site/config.json after editing config
-python3 -m solwhale_pay new-order --tier wallet_report --currency USDC --email you@example.com --target <ADDR>
+python3 -m solwhale_pay new-order --tier wallet_report --currency USDC --email <delivery-email> --target <ADDR>
 python3 -m solwhale_pay poll --once                 # cron-friendly verification pass
 python3 -m solwhale_pay list --overdue
 python3 -m solwhale_pay mark-delivered ORDER_ID

@@ -26,18 +26,18 @@ When a buyer emails the contact, asking for a product:
 ```bash
 # Report (needs a wallet or mint and the buyer's email)
 python3 -m solwhale_pay new-order --tier wallet_report --currency USDC \
-  --email buyer@example.com --target <WALLET>
+  --email <delivery-email> --target <WALLET>
 
 python3 -m solwhale_pay new-order --tier token_report --currency USDC \
-  --email buyer@example.com --target <MINT>
+  --email <delivery-email> --target <MINT>
 
 # 5-credit pack or 30-day alerts (delivery email required). Webhooks are not accepted at launch.
-python3 -m solwhale_pay new-order --tier bundle_5 --currency USDC --email buyer@example.com
-python3 -m solwhale_pay new-order --tier alerts_30d --currency USDC --email buyer@example.com
+python3 -m solwhale_pay new-order --tier bundle_5 --currency USDC --email <delivery-email>
+python3 -m solwhale_pay new-order --tier alerts_30d --currency USDC --email <delivery-email>
 
 # SOL: quoted for 15 minutes from the on-chain Raydium SOL/USDC pool (no Jupiter).
 python3 -m solwhale_pay new-order --tier wallet_report --currency SOL \
-  --email buyer@example.com --target <WALLET>
+  --email <delivery-email> --target <WALLET>
 ```
 
 The command prints JSON: `order_id` (format `SWP-XXXXXXXX`), `amount`, `solana_pay_url`,
@@ -104,7 +104,7 @@ not un-pay the order; fix and retry:
 # Reports
 python -m solwhale_pro fulfil --order-id SWP-AB12CD34 --product token_report --target <MINT> --out orders
 # Alerts / credits
-python -m solwhale_pro activate --order-id SWP-AB12CD34 --email buyer@example.com
+python -m solwhale_pro activate --order-id SWP-AB12CD34 --email <delivery-email>
 ```
 
 Reports are emailed by the team from the email templates, with a reply within 24 hours. Do not promise instant or timed delivery. Alerts are one email digest per day, sent by the team. Do not collect, store or pass a webhook URL: `new-order` and the order API refuse them, and `--webhook` is not a CLI option.
