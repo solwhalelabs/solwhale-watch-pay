@@ -148,7 +148,7 @@
     if (req.currency === "USDC") return req.tier ? "Matches: " + req.tier.name + " (" + req.tier.usdc + " USDC)" : "";
     if (!solCheck) return "Checking the SOL price…";
     if (solCheck.priceChecked) return "Matches: " + solCheck.tier.name + " (" + solCheck.tier.usdc + " USDC at about $" + solCheck.solUsd.toFixed(2) + "/SOL)";
-    return "Could not read the live SOL price, so only the 0.5 SOL limit was checked. Compare the amount with your order email before you pay.";
+    return "Could not read the live SOL price, so only the 0.5 SOL limit was checked. Compare the amount with the one shown for your order before you pay.";
   }
   function checkSolPrice() {
     var seq = ++priceSeq, r = req;
@@ -266,9 +266,7 @@
     var p = el("p", null, "Transaction: "), code = el("code", null, sig); p.appendChild(code); box.appendChild(p);
     var url = explorer(sig);
     if (url) { var a = el("a", null, "View on Solscan"); a.href = url; a.rel = "noopener"; a.target = "_blank"; box.appendChild(el("p")).appendChild(a); }
-    box.appendChild(el("p", "muted small", req.server
-      ? "We confirm finalized payments and email you at the address you gave. Keep this transaction ID. Questions? support@solwhalelabs.com"
-      : "The SolWhale Watch team confirms finalized payments and emails you. Keep this transaction ID and reply to your order email if you have a question."));
+    box.appendChild(el("p", "muted small", "We confirm finalized payments and email you at the delivery address for this order. Keep this transaction ID. Questions? support@solwhalelabs.com"));
     msg("Sent. Waiting for the network to confirm…", "ok");
     // For the online order form (assets/order-form.js): order ID and signature only.
     try { document.dispatchEvent(new CustomEvent("swl:paid", { detail: { orderId: req.orderId, signature: sig, explorer: url || null } })); } catch (_) {}

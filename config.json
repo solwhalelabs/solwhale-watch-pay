@@ -3,8 +3,8 @@
   "public_api": false,
   "product": {
     "name": "SolWhale Watch",
-    "headline": "On-chain Solana reports from public data",
-    "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from public Solana data. It samples on-chain activity; it is not a full indexer, and it is not financial advice.",
+    "headline": "On-chain Solana reports from our data sources",
+    "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from on-chain Solana data. We do the digging, filtering and packaging. It samples on-chain activity; it is not a full indexer, and it is not financial advice.",
     "source_url": "https://github.com/solwhalelabs/solwhale-watch-pay",
     "contact": "hello@solwhalelabs.com",
     "refund_policy": "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
@@ -16,7 +16,7 @@
     {
       "id": "wallet_report",
       "name": "Wallet intelligence report",
-      "description": "A one-off report on a single Solana wallet, built from public RPC data: account type, SOL and token holdings, recent activity, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed.",
+      "description": "A one-off report on a single Solana wallet, built from on-chain data: account type, SOL and token holdings, recent activity, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed.",
       "access_days": null,
       "needs_subject": "wallet",
       "needs_email": true,
@@ -31,7 +31,7 @@
     {
       "id": "token_report",
       "name": "Token due-diligence report",
-      "description": "A one-off report on a single token mint. It lists risk flags from public data \u2014 mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. The report also lists what was not checked, including LP locks and honeypot tests.",
+      "description": "A one-off report on a single token mint. It lists risk flags from on-chain data \u2014 mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. The report also lists what was not checked, including LP locks and honeypot tests.",
       "access_days": null,
       "needs_subject": "token",
       "needs_email": true,

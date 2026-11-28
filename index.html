@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <title>SolWhale Watch</title>
-<meta name="description" content="On-chain Solana reports. Connect only to pay. One-off wallet-intelligence and token due-diligence reports from public Solana data. Not a full indexer. Not financial advice.">
+<meta name="description" content="On-chain Solana reports. Connect only to pay. One-off wallet-intelligence and token due-diligence reports from on-chain Solana data. Not a full indexer. Not financial advice.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
@@ -29,8 +29,8 @@
     </nav>
     <div class="header-actions">
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme" hidden><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <a class="btn btn-secondary btn-header" id="wp-header-connect" href="#wallet-pay">Connect wallet</a>
-      <a class="btn btn-primary btn-header" href="#how-to-pay">Order a report</a>
+      <a class="btn btn-secondary btn-header" id="wp-header-connect" href="#swl-checkout">Connect wallet</a>
+      <a class="btn btn-primary btn-header" href="#swl-checkout">Order a report</a>
     </div>
   </div>
 </header>
@@ -39,13 +39,13 @@
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow"><span class="dot" aria-hidden="true"></span>SolWhale Watch reports</p>
-      <h1 id="product-headline">On-chain Solana reports from public data</h1>
-      <p class="lead" id="product-summary">SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from public Solana data. It samples on-chain activity; it is not a full indexer, and it is not financial advice.</p>
+      <h1 id="product-headline">On-chain Solana reports from our data sources</h1>
+      <p class="lead" id="product-summary">SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from on-chain Solana data. We do the digging, filtering and packaging. It samples on-chain activity; it is not a full indexer, and it is not financial advice.</p>
       <p class="actions"><a class="btn btn-primary" href="#products">See products</a> <a class="btn btn-secondary" href="#how-to-pay">How to pay</a></p>
       <ul class="chips" aria-label="Key facts">
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Connect only to pay</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pay in USDC or SOL on Solana</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reply within 24 hours</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Delivered by email</li>
       </ul>
     </div>
     <div class="hero-art">
@@ -64,7 +64,7 @@
       </div>
       <ul class="grid grid-4" role="list">
         <li class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16.5 15.5h2"/></svg></span><h3>Wallet report</h3><p>A one-off wallet intelligence report for one Solana address (5 USDC).</p></div></li>
-        <li class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8.5 11h5M11 8.5v5"/></svg></span><h3>Token report</h3><p>A one-off token due-diligence report, from on-chain data only, that lists risk flags from public data, not a safety rating (3 USDC).</p></div></li>
+        <li class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8.5 11h5M11 8.5v5"/></svg></span><h3>Token report</h3><p>A one-off token due-diligence report, from on-chain data only, that lists risk flags, not a safety rating (3 USDC).</p></div></li>
         <li class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><h3>Report credits</h3><p>Five report credits, used for any mix of those reports (12 USDC).</p></div></li>
         <li class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 14c2.5-4 4.5-4 6 0s3.5 4 6 0 3.5-4 6 0"/><path d="M3 19c2.5-4 4.5-4 6 0s3.5 4 6 0 3.5-4 6 0"/></svg></span><h3>Whale alerts</h3><p>30 days of sampled whale-movement alerts (9 USDC), with no auto-renew: one email digest per day, sent by the team.</p></div></li>
       </ul>
@@ -76,37 +76,37 @@
       <div class="section-head">
         <span class="kicker">Pricing</span>
         <h2>Products and prices</h2>
-        <p>Prices below are in USDC. SOL is accepted at the on-chain SOL/USD rate (Raydium SOL/USDC pool reserves) quoted in your order email; that SOL quote is valid for 15 minutes.</p>
+        <p>Prices below are in USDC. SOL is accepted at the on-chain SOL/USD rate (Raydium SOL/USDC pool reserves) quoted at checkout; that SOL quote is valid for 15 minutes.</p>
       </div>
-      <p class="notice">The receiving address is <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code> (Solana, USDC or SOL). Do not send funds until your order email shows this address and an exact amount.</p>
+      <p class="notice">The receiving address is <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code> (Solana, USDC or SOL). Pay only after the checkout on this page shows this address and an exact amount.</p>
 
       <div class="grid grid-2 product-grid">
         <article class="card product">
           <div class="card-body">
             <div class="product-head"><h3>Wallet intelligence report</h3><p class="amount">5<small>USDC</small></p></div>
-            <p>A one-off report on a single Solana wallet, built from public RPC data: account type, SOL balance, token holdings, activity over the most recent 100 signatures (60 transactions analysed in detail), top programs, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window (average cost, 1.00 stable peg).</p>
-            <p class="delivery"><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Include the wallet address in your order email.</p>
+            <p>A one-off report on a single Solana wallet, built from on-chain data: account type, SOL balance, token holdings, activity over the most recent 100 signatures (60 transactions analysed in detail), top programs, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window (average cost, 1.00 stable peg).</p>
+            <p class="delivery"><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Enter the wallet address in the order form.</p>
           </div>
         </article>
         <article class="card product">
           <div class="card-body">
             <div class="product-head"><h3>Token due-diligence report</h3><p class="amount">3<small>USDC</small></p></div>
-            <p>A one-off report on a single token mint, from on-chain data only. It lists risk flags from public Solana RPC data: mint and freeze authority, selected Token-2022 extensions, holder concentration among the 20 largest accounts, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate.</p>
-            <p class="delivery"><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Include the mint address in your order email. The report also lists what was not checked, including LP locks and honeypot tests.</p>
+            <p>A one-off report on a single token mint, from on-chain data only. It lists risk flags from on-chain Solana data: mint and freeze authority, selected Token-2022 extensions, holder concentration among the 20 largest accounts, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate.</p>
+            <p class="delivery"><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Enter the mint address in the order form. The report also lists what was not checked, including LP locks and honeypot tests.</p>
           </div>
         </article>
         <article class="card product">
           <div class="card-body">
             <div class="product-head"><h3>5 report credits</h3><p class="amount">12<small>USDC</small></p></div>
             <p>Five credits, each used for one wallet-intelligence report or one token due-diligence report, in any mix.</p>
-            <p class="delivery"><strong>What's delivered and how:</strong> after payment is confirmed, the SolWhale Watch team emails you to confirm the credits. You then email the team the wallet or mint for each report, and each report is sent by email.</p>
+            <p class="delivery"><strong>What's delivered and how:</strong> after payment is confirmed, we email you to confirm the credits and how to use them. Each report is sent by email.</p>
           </div>
         </article>
         <article class="card product">
           <div class="card-body">
             <div class="product-head"><h3>Whale alerts, 30 days</h3><p class="amount">9<small>USDC</small></p></div>
             <p>A 30-day plan for sampled whale-movement alerts. There is no auto-renew. Alerts are a sample, not a complete or real-time feed: the default poll checks the latest 8 finalized blocks. Detection is heuristic (a swap leg or internal move can look like a transfer). Only priced assets (SOL, USDC, USDT, PYUSD) trigger alerts.</p>
-            <p class="delivery"><strong>What's delivered and how:</strong> one email digest per day, sent by the team. A web page for alerts is not built yet. If a digest day is missed, that day is credited as an extra plan day. Include a delivery email in your order email.</p>
+            <p class="delivery"><strong>What's delivered and how:</strong> one email digest per day, sent by the team. A web page for alerts is not built yet. If a digest day is missed, that day is credited as an extra plan day. Enter your delivery email in the order form.</p>
           </div>
         </article>
       </div>
@@ -126,7 +126,7 @@
 
       <article class="card sample-card"><div class="card-body">
         <h3>Wallet intelligence report</h3>
-        <p class="muted small">Title: "Wallet intelligence report" plus a shortened address. Header line: full address, generation time (UTC), and whether the data came from the public Solana RPC or a configured RPC.</p>
+        <p class="muted small">Title: "Wallet intelligence report" plus a shortened address. Header line: full address, generation time (UTC), and which Solana RPC data source was used.</p>
         <ol class="compact">
           <li><strong>Overview</strong> — account type (plain system wallet, program, program-owned, or not found); SOL balance; count of non-zero token holdings; priced portfolio total for SOL plus any priced tokens (unpriced tokens are excluded).</li>
           <li><strong>Activity</strong> — signatures seen and how many were analysed; whether that is the complete history or only the most recent window; first and last time in the window; active days; failed transactions; fees paid in the window; top programs used.</li>
@@ -140,7 +140,7 @@
       </div></article>
       <article class="card sample-card"><div class="card-body">
         <h3>Token due-diligence report</h3>
-        <p class="muted small">Sold token reports use on-chain data only (public Solana RPC). Title: "Token due-diligence report" plus the mint (shortened). Header: mint, generation time, and public Solana RPC (or a configured RPC). A notice states that the flags are not a safety rating.</p>
+        <p class="muted small">Sold token reports use on-chain data only. Title: "Token due-diligence report" plus the mint (shortened). Header: mint, generation time, and the Solana RPC data source used. A notice states that the flags are not a safety rating.</p>
         <ol class="compact">
           <li><strong>Risk flags</strong> — level, code and text from on-chain data only. The report never issues a pass/fail safety verdict.</li>
           <li><strong>Mint facts (on-chain)</strong> — token program, decimals, supply, mint authority, freeze authority, and selected Token-2022 extensions.</li>
@@ -153,25 +153,25 @@
       </div></article>
     
       </div>
-      <p class="muted small">This is a format description, not a live excerpt. No live USD figures are reproduced here. Each paid report is written as a Markdown file and a self-contained HTML page (no external assets). Both include this disclaimer: informational analysis of public blockchain data; not financial, investment, legal or tax advice; no profit promised or implied; nothing says a token or wallet is safe; data may be incomplete or wrong; verify independently before acting.</p>
+      <p class="muted small">This is a format description, not a live excerpt. No live USD figures are reproduced here. Each paid report is written as a Markdown file and a self-contained HTML page (no external assets). Both include this disclaimer: informational analysis of on-chain data; not financial, investment, legal or tax advice; no profit promised or implied; nothing says a token or wallet is safe; data may be incomplete or wrong; verify independently before acting.</p>
       <p class="muted small">Sold reports use on-chain data only. SOL is valued from Raydium SOL/USDC pool reserves, and USDC, USDT and PYUSD are assumed at a $1 peg. Other tokens are left unpriced. Sold reports do not include third-party market marks or listed-liquidity figures.</p>
     </div>
   </section>
 
-  <section id="how-to-pay" class="section section-soft">
+  <section id="how-to-pay" class="section section-soft swl-online">
     <div class="wrap">
       <div class="section-head">
         <span class="kicker">How to pay</span>
-        <h2>Order in four steps</h2>
-        <p>Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet. Do not send funds until your order email shows the receiving address and an exact amount.</p>
+        <h2>Order online in four steps</h2>
+        <p>Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet. Pay only the exact amount the checkout shows for your order.</p>
       </div>
       <ol class="grid grid-4 pay-steps" role="list">
-        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">1</span><h3>Email your order</h3><p>Email <a class="contact-link" href="mailto:hello@solwhalelabs.com"><span class="contact">hello@solwhalelabs.com</span></a> saying which product you want and, for a report, the wallet or mint address. For credits or alerts, include the email the team should use.</p></div></li>
-        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">2</span><h3>Get your order email</h3><p>The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount in USDC or SOL.</p></div></li>
-        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">3</span><h3>Pay from your wallet</h3><p>Pay using that link, or include the order ID as the memo, sending to <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code> on Solana mainnet-beta.</p></div></li>
-        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">4</span><h3>Receive it</h3><p>The SolWhale Watch team confirms the payment and delivers the report or alert access as described for that product.</p></div></li>
+        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">1</span><h3>Fill in the form</h3><p>Pick a product, enter the wallet or mint address for a report, and the email we should deliver to.</p></div></li>
+        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">2</span><h3>Pay from your wallet</h3><p>Connect a Solana wallet and approve one transfer of the exact amount, or scan the QR code. Our order service sets the amount; you never type it.</p></div></li>
+        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">3</span><h3>See your confirmation</h3><p>This page shows your order ID and transaction ID as soon as the payment is sent.</p></div></li>
+        <li class="card step"><div class="card-body"><span class="num" aria-hidden="true">4</span><h3>Receive it</h3><p>We confirm the payment on-chain and email the report or alert access to the address you gave.</p></div></li>
       </ol>
-      <p class="notice">A payment without the link's reference or the order-ID memo cannot be matched automatically. Do not send funds until your order email shows this address and an exact amount.</p>
+      <p class="notice">A payment without your order's reference or order-ID memo cannot be matched automatically. Pay only the amount and address shown for your order.</p>
 
       <!-- Online order form (assets/order-form.js). The service at api.solwhalelabs.com sets the order ID, amount and reference. -->
       <div id="swl-checkout" data-mode="watch" data-api="https://api.solwhalelabs.com"></div>
@@ -181,13 +181,13 @@
           <div class="wp-head">
             <div>
               <span class="kicker">Pay with a connected wallet</span>
-              <h3>Already have your order email? Pay it from a Solana wallet that supports Wallet Standard</h3>
+              <h3>Pay from a Solana wallet that supports Wallet Standard</h3>
               <p class="wp-promise"><strong>Connect only to pay.</strong> We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
             </div>
           </div>
           <ol class="wp-steps">
             <li>
-              <label for="wp-link">Paste the Solana Pay link from your order email (it starts with <code>solana:</code>)</label>
+              <label for="wp-link">Have a SolWhale payment link? Paste it here (it starts with <code>solana:</code>)</label>
               <textarea id="wp-link" rows="2" spellcheck="false" autocomplete="off" placeholder="solana:EswD7F…?amount=…&amp;reference=…&amp;memo=SWP-…"></textarea>
               <div id="wp-order" class="wp-order" hidden>
                 <dl>
@@ -197,7 +197,7 @@
                   <dt>To (Sales address)</dt><dd><code id="wp-o-to"></code></dd>
                   <dt>Reference</dt><dd><code id="wp-o-ref"></code></dd>
                 </dl>
-                <p id="wp-o-solnote" class="muted small" hidden>A SOL amount is valid for 15 minutes from your order email. If it is older, reply for a new quote or pay the USDC price instead.</p>
+                <p id="wp-o-solnote" class="muted small" hidden>A SOL amount is valid for 15 minutes. If it is older, start a new order or pay the USDC price instead.</p>
               </div>
             </li>
             <li>
@@ -216,7 +216,7 @@
           <p id="wp-msg" class="msg" role="status" aria-live="polite"></p>
           <div id="wp-sent" class="wp-sent" hidden></div>
           <p class="muted small wp-privacy">Connected-wallet payments read balances through third-party Solana RPC providers, which can see your IP address.</p>
-          <p class="muted small wp-fallback-note">No wallet extension, or prefer not to connect? Open the Solana Pay link from your order email in your wallet app, or send with the order-ID memo, as in the steps above. That works exactly as before.</p>
+          <p class="muted small wp-fallback-note">No wallet extension, or prefer not to connect? Use the QR code shown with your order.</p>
         </div>
       </div>
       <dialog id="wp-picker" class="wp-picker" aria-labelledby="wp-picker-title">
@@ -226,31 +226,6 @@
         <p id="wp-none" class="muted small" hidden>No Solana wallet was found in this browser. Install a Solana wallet that supports Wallet Standard, or use the manual pay steps on this page.</p>
       </dialog>
 
-      <form id="order-form" hidden>
-      <label>Product
-        <select id="f-tier" required></select>
-      </label>
-      <label>Pay with
-        <select id="f-cur">
-          <option value="USDC">USDC</option>
-          <option value="SOL">SOL</option>
-        </select>
-      </label>
-      <label>Wallet or mint (required for a one-off report)
-        <input id="f-subject" type="text" maxlength="64" spellcheck="false" autocomplete="off">
-      </label>
-      <label>Delivery email
-        <input id="f-contact" type="email" maxlength="64" autocomplete="email">
-      </label>
-      <button type="submit" id="f-go" disabled>Email to order</button>
-      <p id="f-msg" class="msg" role="status"></p>
-      <div id="pay-box" hidden>
-        <p>Amount: <strong id="pay-amount"></strong></p>
-        <p>Memo / order ID: <code id="pay-memo"></code></p>
-        <p><a id="pay-link" href="#">Open Solana Pay link</a></p>
-        <div id="o-qr" class="qr" hidden role="img" aria-label="Solana Pay QR code"></div>
-      </div>
-    </form>
     </div>
   </section>
 
@@ -259,7 +234,7 @@
       <div class="section-head center">
         <span class="kicker">Order status</span>
         <h2>Check order status</h2>
-        <p>Reply to the order email with your order ID, or write to <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>.</p>
+        <p>After you pay, this page shows your order ID and transaction ID. Keep both. We email your report or access to the delivery email you gave.</p>
       </div>
       <form id="status-form" hidden>
       <label>Order ID
@@ -280,7 +255,7 @@
       </div>
     <details>
       <summary>How do I pay?</summary>
-      <p>Email <a class="contact-link" href="mailto:hello@solwhalelabs.com"><span class="contact">hello@solwhalelabs.com</span></a> naming the product and any wallet, mint, or delivery email it needs. The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount. Pay on Solana mainnet-beta with that link, or put the order ID in the memo, to <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code>, or paste the link into &ldquo;Pay with a connected wallet&rdquo; on this page. Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
+      <p>Use the order form on this page: pick a product, enter the address for a report and your delivery email, then pay from a connected Solana wallet or by scanning the QR code. The checkout shows the exact amount, the order ID and the Sales address <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code>. Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
     </details>
     <details>
       <summary>Which network and token should I use?</summary>
@@ -292,11 +267,11 @@
     </details>
     <details>
       <summary>How is access confirmed?</summary>
-      <p>The SolWhale Watch team confirms a finalized transfer that matches your order's Solana Pay reference or order-ID memo, then emails the report or access details (as an attachment or a file link). To check status, reply to the order email with your order ID. Questions: <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>.</p>
+      <p>The SolWhale Watch team confirms a finalized transfer that matches your order's Solana Pay reference or order-ID memo, then emails the report or access details (as an attachment or a file link) to the delivery email you gave.</p>
     </details>
     <details>
       <summary>What data do the reports use?</summary>
-      <p>Public Solana RPC data (accounts, balances, parsed transactions). Sold reports use on-chain data only: an on-chain SOL price and a stablecoin peg. Tokens other than SOL, USDC, USDT and PYUSD are left unpriced.</p>
+      <p>On-chain Solana data read over RPC (accounts, balances, parsed transactions). We do the digging, filtering and packaging. Sold reports use on-chain data only: an on-chain SOL price and a stablecoin peg. Tokens other than SOL, USDC, USDT and PYUSD are left unpriced.</p>
     </details>
     <details>
       <summary>What do the reports not cover?</summary>
@@ -304,7 +279,7 @@
     </details>
     <details>
       <summary>What is the refund and cancellation policy?</summary>
-      <p>There are no cash refunds. Overpayments are credited as extra reports or alert time. If a verified order is not delivered within 24 hours, we deliver it or credit the order. Late payments are reviewed by hand. Questions or refunds: <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>. Refund requests are reviewed. This does not promise a cash refund.</p>
+      <p>There are no cash refunds. Overpayments are credited as extra reports or alert time. If a verified order is not delivered within 24 hours, we deliver it or credit the order. Late payments are reviewed by hand. For questions or refunds, use the support address at the bottom of this page. Refund requests are reviewed. This does not promise a cash refund.</p>
     </details>
     <details>
       <summary>What if a digest day is missed?</summary>
@@ -329,9 +304,8 @@
           <p>This is not financial, investment, legal or tax advice. No profit is promised or implied, and nothing here says any token or wallet is safe. Data may be incomplete or wrong. Do your own research and verify independently before acting.</p>
         </div>
       </div>
-      <p class="spaced">The free open-source scanner and the paid reports sample public Solana data. They are not a full indexer of the network.</p>
-      <p>There are no cash refunds. Overpayments are credited as extra reports or alert time. If a verified order is not delivered within 24 hours, we deliver it or credit the order. Late payments are reviewed by hand. If a digest day is missed, that day is credited as an extra plan day. Questions or refunds: <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>. Refund requests are reviewed. This does not promise a cash refund.</p>
-      <p class="contact-row">Contact: <a class="contact-link" href="mailto:hello@solwhalelabs.com"><span id="contact" class="contact">hello@solwhalelabs.com</span></a></p>
+      <p class="spaced">The free open-source scanner and the paid reports sample on-chain Solana data. They are not a full indexer of the network.</p>
+      <p>There are no cash refunds. Overpayments are credited as extra reports or alert time. If a verified order is not delivered within 24 hours, we deliver it or credit the order. Late payments are reviewed by hand. If a digest day is missed, that day is credited as an extra plan day. For questions or refunds, use the support address at the bottom of this page. Refund requests are reviewed. This does not promise a cash refund.</p>
     </div>
   </section>
 </main>
@@ -340,7 +314,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g2)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
-          <p>Free checkers and paid one-off reports from public Solana data. Connect only to pay; we never ask for approvals. Not financial advice.</p>
+          <p>Free checkers and paid one-off reports from on-chain Solana data. Connect only to pay; we never ask for approvals. Not financial advice.</p>
           <p class="footer-contact">Questions? <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
         </div>
         <nav class="footer-col" aria-labelledby="f-products">
@@ -348,7 +322,7 @@
           <ul>
             <li><a href="/solwhale-watch-pay/">Whale Watch reports</a></li>
             <li><a href="/solwhale-watch/">Whale scanner</a></li>
-            <li><a href="/sol-token-check/">Token Safety Check</a></li>
+            <li><a href="/sol-token-check/">Token Check</a></li>
             <li><a href="/autocall/">AutoCall demo</a></li>
           </ul>
         </nav>
@@ -358,7 +332,7 @@
             <li><a href="https://github.com/solwhalelabs">SolWhale Labs on GitHub</a></li>
             <li><a href="https://github.com/solwhalelabs/solwhale-watch">Whale scanner code</a></li>
             <li><a href="https://github.com/solwhalelabs/solwhale-watch-pay">Checkout code</a></li>
-            <li><a href="https://github.com/solwhalelabs/sol-token-check">Token Safety Check code</a></li>
+            <li><a href="https://github.com/solwhalelabs/sol-token-check">Token Check code</a></li>
           </ul>
         </nav>
         <nav class="footer-col" aria-labelledby="f-community">

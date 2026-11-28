@@ -1,7 +1,7 @@
 /*! SolWhale Watch wallet-pay core v1.0.0 (MIT, SolWhale Labs). Hand-written, no third-party code.
  *
  * Pure functions for the "Connect only to pay" flow:
- *   - parse a Solana Pay transfer link from an order email,
+ *   - parse a Solana Pay transfer link for an order (from the order service),
  *   - assert the recipient is the approved Sales address (hardcoded below),
  *   - build ONE plain transfer (SystemProgram.transfer for SOL, SPL transferChecked for USDC,
  *     plus an idempotent create of the Sales USDC token account only if it is missing),
@@ -159,7 +159,7 @@
     var cap = capFor(currency, cfg);
     if (cap === null) throw PayError("unsupported currency");
     if (typeof atomic !== "bigint" || atomic > cap)
-      throw PayError("refusing to pay: the amount is above the largest order (" + fromAtomic(cap, currency === "USDC" ? USDC_DECIMALS : SOL_DECIMALS) + " " + currency + "). Check your order email.");
+      throw PayError("refusing to pay: the amount is above the largest order (" + fromAtomic(cap, currency === "USDC" ? USDC_DECIMALS : SOL_DECIMALS) + " " + currency + "). Check the amount shown for your order.");
     return atomic;
   }
   function tierUsdcAtomic(t) {
@@ -171,7 +171,7 @@
   // USDC: the amount must be EXACTLY one of the config tier prices.
   function matchUsdcTier(cfg, atomic) {
     var hit = tiers(cfg).filter(function (t) { return tierUsdcAtomic(t) === atomic; })[0];
-    if (!hit) throw PayError("refusing to pay: " + fromAtomic(atomic, USDC_DECIMALS) + " USDC is not the price of any product. Check your order email.");
+    if (!hit) throw PayError("refusing to pay: " + fromAtomic(atomic, USDC_DECIMALS) + " USDC is not the price of any product. Check the amount shown for your order.");
     return { id: hit.id, name: hit.name, usdc: hit.prices.USDC };
   }
   // SOL: within the band of a tier price at solUsd (USD per SOL). Returns the closest tier, or throws.
@@ -189,7 +189,7 @@
         if (!best || dist < best.dist) best = { dist: dist, ratio: ratio, t: t };
       }
     });
-    if (!best) throw PayError("refusing to pay: " + fromAtomic(lamports, SOL_DECIMALS) + " SOL does not match any product price at the current SOL price. Check your order email.");
+    if (!best) throw PayError("refusing to pay: " + fromAtomic(lamports, SOL_DECIMALS) + " SOL does not match any product price at the current SOL price. Check the amount shown for your order.");
     return { tier: { id: best.t.id, name: best.t.name, usdc: best.t.prices.USDC }, priceChecked: true, ratio: best.ratio, solUsd: solUsd };
   }
   // Token amount from a jsonParsed account (getMultipleAccounts value item) or a getTokenAccountBalance result.

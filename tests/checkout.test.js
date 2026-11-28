@@ -47,4 +47,15 @@ t("checkout script: email never in the link; card slot hidden; no storage", () =
   assert.ok(js.includes('"https://api.solwhalelabs.com"'), "production API host");
   assert.ok(!/coming soon/i.test(js));
 });
+t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  for (const bad of [/email your order/i, /order email/i, /email to order/i, /reply to the order/i, /hello@solwhalelabs\.com/, /<form id="order-form"/])
+    assert.ok(!bad.test(html), String(bad));
+  const mails = html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) || [];
+  assert.ok(mails.every((m) => m === "support@solwhalelabs.com"), mails.join(","));
+  const lines = html.split("\n").filter((l) => l.includes("support@solwhalelabs.com"));
+  assert.ok(lines.length >= 1 && lines.every((l) => l.includes("Questions?")), "support@ only in a 'Questions?' line");
+  assert.ok(!/\bpublic\b/i.test(html.replace(/public_api/g, "")), "no 'public' wording");
+  assert.ok(!/Token Safety/i.test(html));
+});
 console.log(n + " checkout tests passed");

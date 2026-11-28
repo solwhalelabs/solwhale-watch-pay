@@ -125,7 +125,7 @@
     $("f-tier").addEventListener("change", onTierChange);
     $("order-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      if (!checkoutOpen()) { setMsg($("order-msg"), "Orders are placed by email.", true); return; }
+      if (!checkoutOpen()) { setMsg($("order-msg"), "Order online with the form on this page.", true); return; }
       var btn = $("f-submit"); btn.disabled = true; setMsg($("order-msg"), "Creating order…", false);
       var body = { tier: $("f-tier").value, currency: $("f-currency").value,
                    contact: $("f-contact").value.trim() || null, subject: $("f-subject").value.trim() || null };
@@ -173,7 +173,7 @@
       if ($("order-form")) $("order-form").hidden = true;
       if ($("status-form")) $("status-form").hidden = true;
       if ($("f-submit")) $("f-submit").disabled = true;
-      if ($("order-msg")) setMsg($("order-msg"), "Orders are placed by email.", false);
+      if ($("order-msg")) setMsg($("order-msg"), "Order online with the form on this page.", false);
       return;
     }
     init();
@@ -181,7 +181,7 @@
     $("order-form").hidden = false;
     $("status-form").hidden = false;
     if (!checkoutOpen() || !apiBase) {
-      setMsg($("order-msg"), "Orders are placed by email.", false);
+      setMsg($("order-msg"), "Order online with the form on this page.", false);
       return;
     }
     api("/api/config").then(function (r) {
@@ -189,9 +189,9 @@
         $("f-submit").disabled = false;
         setMsg($("order-msg"), "", false);
       } else {
-        setMsg($("order-msg"), "Orders are placed by email.", false);
+        setMsg($("order-msg"), "Order online with the form on this page.", false);
       }
-    }).catch(function () { setMsg($("order-msg"), "Orders are placed by email.", false); });
+    }).catch(function () { setMsg($("order-msg"), "Order online with the form on this page.", false); });
   }
 
   fetch("config.json").then(function (r) { return r.json(); }).then(applyConfig)

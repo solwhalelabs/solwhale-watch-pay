@@ -59,3 +59,5 @@
   .oc-summary dd { margin-bottom: var(--s-2); }
   .oc-row { flex-direction: column; }
 }
+/* v4: the connected-wallet card appears inside the checkout panel once an order exists. */
+.swl-online > .wrap > #wallet-pay { display: none; }
