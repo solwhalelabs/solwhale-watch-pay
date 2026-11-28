@@ -1,0 +1,3 @@
+/* Styles used only on the sample-reports index. */
+.limits { margin: 0; padding: 0 0 0 1.2rem; }
+.limits li { margin: 0 0 var(--s-4); color: var(--text-2); }

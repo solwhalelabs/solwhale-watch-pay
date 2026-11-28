@@ -1,5 +1,5 @@
 """Section B raw pull: labelled exchange wallets, net SOL / USDC change over the window.
-Free public Solana RPC only (publicnode, api.mainnet-beta fallback). Run after the window has ended."""
+Free Solana RPC only (publicnode, api.mainnet-beta fallback). Run after the window has ended."""
 import re, sys, time, urllib.request
 from common import *
 

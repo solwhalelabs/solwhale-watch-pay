@@ -51,7 +51,7 @@ SKIP_CODES = (-32007, -32009, -32004, -32001)
 
 
 def rpc(method, params, urls=None, retries=4):
-    """JSON-RPC over free public endpoints only (publicnode first, then api.mainnet-beta). Returns the response dict;
+    """JSON-RPC over free Solana RPC endpoints only (publicnode first, then api.mainnet-beta). Returns the response dict;
     block-skipped style errors are returned as-is."""
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     last = None

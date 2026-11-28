@@ -1,4 +1,4 @@
-"""Section C raw pull: 60 consecutive finalized slots at the start of each hour of the window, via free public Solana RPC
+"""Section C raw pull: 60 consecutive finalized slots at the start of each hour of the window, via free Solana RPC
 (publicnode first, api.mainnet-beta as fallback). Raw blocks are streamed to raw/blocks/*.ndjson.gz (one file per hour, resumable)."""
 import gzip, json, os, time
 from common import *
