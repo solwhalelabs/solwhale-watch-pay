@@ -178,7 +178,7 @@
           <div class="wp-head">
             <div>
               <span class="kicker">Pay with a connected wallet</span>
-              <h3>Already have your order email? Pay it from Phantom or Solflare</h3>
+              <h3>Already have your order email? Pay it from a Solana wallet that supports Wallet Standard</h3>
               <p class="wp-promise"><strong>Connect only to pay.</strong> We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
             </div>
           </div>
@@ -201,12 +201,16 @@
               <p id="wp-connected" class="wp-connected" hidden>Connected: <strong id="wp-wname"></strong> <code id="wp-addr"></code> <button type="button" class="linkish" id="wp-disconnect">Disconnect</button></p>
             </li>
             <li>
-              <button type="button" class="btn btn-primary" id="wp-pay" disabled>Pay</button>
+              <div class="wp-pay-row">
+                <button type="button" class="btn btn-primary" id="wp-pay" disabled>Pay</button>
+                <span id="wp-pay-amount" class="wp-amount-big" aria-live="polite" hidden></span>
+              </div>
               <p class="muted small">Your wallet shows one transfer of the exact order amount to the Sales address, with the order ID as a memo. Nothing is sent until you approve it there.</p>
             </li>
           </ol>
           <p id="wp-msg" class="msg" role="status" aria-live="polite"></p>
           <div id="wp-sent" class="wp-sent" hidden></div>
+          <p class="muted small wp-privacy">Connected-wallet payments read balances through public Solana RPC nodes (publicnode.com, solana.com), which can see your IP address.</p>
           <p class="muted small">No wallet extension, or prefer not to connect? Open the Solana Pay link from your order email in your wallet app, or send with the order-ID memo, as in the steps above. That works exactly as before.</p>
         </div>
       </div>
@@ -214,7 +218,7 @@
         <div class="wp-picker-head"><h3 id="wp-picker-title">Choose a Solana wallet</h3><button type="button" class="wp-x" id="wp-close" aria-label="Close">&times;</button></div>
         <p class="muted small">Connect only to pay. We never ask for approvals or your recovery phrase.</p>
         <ul id="wp-wallets" class="wp-wallets" role="list"></ul>
-        <p id="wp-none" class="muted small" hidden>No Solana wallet was found in this browser. Install Phantom or Solflare, or use the manual pay steps on this page.</p>
+        <p id="wp-none" class="muted small" hidden>No Solana wallet was found in this browser. Install a Solana wallet that supports Wallet Standard, or use the manual pay steps on this page.</p>
       </dialog>
 
       <form id="order-form" hidden>

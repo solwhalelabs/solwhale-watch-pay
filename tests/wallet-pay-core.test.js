@@ -45,6 +45,32 @@ const rejects = (p, re) => assert.rejects(p, re);
     assert.throws(() => C.parseSolanaPayLink("https://example.com/?" + SOL_LINK, MAIN), /Solana Pay/);
   });
 
+  // ---- amount caps (FIX round) ----
+  const withAmt = (link, a) => link.replace(/amount=[^&]+/, "amount=" + a);
+  await t("caps are named constants: 12 USDC and 0.5 SOL", () => { assert.strictEqual(C.MAX_USDC_ATOMIC, 12000000n); assert.strictEqual(C.MAX_SOL_LAMPORTS, 500000000n); });
+  await t("USDC at the cap (12) is accepted", () => assert.strictEqual(C.parseSolanaPayLink(withAmt(USDC_LINK, "12"), MAIN).amountAtomic, 12000000n));
+  await t("USDC over the cap (12.000001, 13) is refused", () => {
+    assert.throws(() => C.parseSolanaPayLink(withAmt(USDC_LINK, "12.000001"), MAIN), /above the largest order/);
+    assert.throws(() => C.parseSolanaPayLink(withAmt(USDC_LINK, "13"), MAIN), /above the largest order/);
+  });
+  await t("SOL at the cap (0.5) is accepted", () => assert.strictEqual(C.parseSolanaPayLink(withAmt(SOL_LINK, "0.5"), MAIN).amountAtomic, 500000000n));
+  await t("SOL over the cap (0.500000001, 1) is refused", () => {
+    assert.throws(() => C.parseSolanaPayLink(withAmt(SOL_LINK, "0.500000001"), MAIN), /above the largest order/);
+    assert.throws(() => C.parseSolanaPayLink(withAmt(SOL_LINK, "1"), MAIN), /above the largest order/);
+  });
+  await t("crafted #pay= link with amount=500 is refused (SOL and USDC)", () => {
+    for (const base of [SOL_LINK, USDC_LINK]) {
+      const hash = "#pay=" + encodeURIComponent(withAmt(base, "500"));
+      const link = decodeURIComponent(hash.slice(5));   // exactly what wallet-pay.js does with location.hash
+      assert.throws(() => C.parseSolanaPayLink(link, MAIN), /above the largest order/);
+    }
+  });
+  await t("build and verify also refuse an over-cap req (defence in depth)", async () => {
+    const r = { ...C.parseSolanaPayLink(SOL_LINK, MAIN), amountAtomic: 500000001n };
+    await rejects(Promise.resolve().then(() => C.buildPaymentMessage({ payer: PAYER, req: r, cfg: MAIN, recentBlockhash: BH })), /above the largest order/);
+    await rejects(C.verifyPaymentMessage(new Uint8Array(0), { payer: PAYER, req: r, cfg: MAIN }), /above the largest order/);
+  });
+
   // ---- building + allowlist ----
   const solReq = C.parseSolanaPayLink(SOL_LINK, MAIN), usdcReq = C.parseSolanaPayLink(USDC_LINK, MAIN);
   const solCtx = { payer: PAYER, req: solReq, cfg: MAIN, recentBlockhash: BH, recipientAtaExists: true };

@@ -22,6 +22,10 @@
   var SALES_EVM = "0x672791c02ff009e8ba37A4C59ed9E2e0F67D201d";
   var MAINNET_USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
   var USDC_DECIMALS = 6, SOL_DECIMALS = 9;
+  // Amount caps: a link above the top tier is refused (no cash refunds, so a crafted link must not
+  // prefill a large payment). Top tier is 12 USDC; SOL cap leaves margin over 12 USDC at current rates.
+  var MAX_USDC_ATOMIC = 12000000n;     // 12 USDC
+  var MAX_SOL_LAMPORTS = 500000000n;   // 0.5 SOL
 
   var SYSTEM_PROGRAM = "11111111111111111111111111111111";
   var TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -127,8 +131,16 @@
     var amountStr = q.get("amount");
     if (!amountStr) throw PayError("the link has no amount");
     var atomic = toAtomic(amountStr, decimals);
+    assertUnderCap(currency, atomic);
     return { recipient: m[1], currency: currency, mint: mint, decimals: decimals, amount: amountStr,
              amountAtomic: atomic, reference: reference, orderId: memo };
+  }
+  function assertUnderCap(currency, atomic) {
+    var cap = currency === "USDC" ? MAX_USDC_ATOMIC : currency === "SOL" ? MAX_SOL_LAMPORTS : null;
+    if (cap === null) throw PayError("unsupported currency");
+    if (typeof atomic !== "bigint" || atomic > cap)
+      throw PayError("refusing to pay: the amount is above the largest order (" + fromAtomic(cap, currency === "USDC" ? USDC_DECIMALS : SOL_DECIMALS) + " " + currency + "). Check your order email.");
+    return atomic;
   }
   function expectedUsdcMint(cfg) {
     if (cfg.cluster === "mainnet-beta") {
@@ -269,6 +281,7 @@
     pubkeyBytes(ctx.payer);
     if (ctx.payer === SALES_SOL) throw PayError("payer and recipient are the same");
     if (req.reference === ctx.payer) throw PayError("reference must not be the payer");
+    assertUnderCap(req.currency, req.amountAtomic);
     var ixsP;
     if (req.currency === "SOL") {
       var data = concat([Uint8Array.of(2, 0, 0, 0), u64le(req.amountAtomic)]);
@@ -306,6 +319,7 @@
     var req = ctx.req, cfg = ctx.cfg;
     return Promise.resolve().then(function () {
       assertSalesRecipient(cfg.recipient);
+      assertUnderCap(req.currency, req.amountAtomic);
       var d = decodeMessage(msg);
       if (d.header.numRequiredSignatures !== 1) throw PayError("only the buyer may sign");
       if (d.keys[0] !== ctx.payer) throw PayError("fee payer is not the connected wallet");
@@ -381,6 +395,7 @@
 
   return {
     SALES_SOL: SALES_SOL, SALES_EVM: SALES_EVM, MAINNET_USDC_MINT: MAINNET_USDC_MINT,
+    MAX_USDC_ATOMIC: MAX_USDC_ATOMIC, MAX_SOL_LAMPORTS: MAX_SOL_LAMPORTS, assertUnderCap: assertUnderCap,
     PROGRAMS: { SYSTEM: SYSTEM_PROGRAM, TOKEN: TOKEN_PROGRAM, ATA: ATA_PROGRAM, MEMO: MEMO_PROGRAM },
     b58encode: b58encode, b58decode: b58decode, isPubkey: isPubkey, isOnCurve: isOnCurve,
     assertSalesRecipient: assertSalesRecipient, assertSalesRecipientEvm: assertSalesRecipientEvm,

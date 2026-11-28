@@ -373,3 +373,5 @@ dt { font-weight: 600; margin-top: var(--s-2); } dd { margin: 2px 0 0; }
   .wp-order dd { margin-bottom: var(--s-2); }
 }
 @media (max-width: 600px) { .header-actions #wp-header-connect { display: none; } }
+.wp-pay-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+.wp-amount-big { font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -.01em; color: var(--text); }

@@ -83,7 +83,7 @@
     if (ph && ph.isPhantom && !has("phantom")) out.push({ kind: "phantom-legacy", name: "Phantom", icon: null, w: ph });
     var sf = window.solflare;
     if (sf && sf.isSolflare && !has("solflare")) out.push({ kind: "unsupported", name: "Solflare", icon: null, w: null,
-      note: "This Solflare version does not offer Wallet Standard. Update Solflare, or use the manual steps." });
+      note: "This wallet version does not offer Wallet Standard. Update it, or use the manual steps." });
     return out;
   }
   function allWallets() { return wallets.concat(legacyEntries()); }
@@ -167,6 +167,8 @@
     var pay = $("wp-pay");
     pay.disabled = !(connected && req && !busy && !paidOrders[req.orderId]);
     pay.textContent = req ? "Pay " + req.amount + " " + req.currency : "Pay";
+    var big = $("wp-pay-amount");
+    if (big) { big.textContent = req ? req.amount + " " + req.currency : ""; big.hidden = !req; }
   }
 
   // ---- pay ----
