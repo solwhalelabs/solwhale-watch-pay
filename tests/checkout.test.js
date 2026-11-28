@@ -104,3 +104,81 @@ t("static HTML keeps the form fields and IDs the order JS uses", () => {
 
 
 console.log(n + " checkout tests passed");
+
+// ---- Turnstile (bot check) ----
+const vm = require("vm");
+const TS_SRC = fs.readFileSync(path.join(__dirname, "..", "assets", "turnstile.js"), "utf8");
+function tsEnv(config, { blockScript = false } = {}) {
+  const head = { children: [], appendChild(s) { this.children.push(s); setImmediate(() => { if (blockScript) s.onerror(); else { win.turnstile = fake; s.onload(); } }); } };
+  const calls = { render: [], reset: [], fetch: [] };
+  const fake = { render(box, o) { calls.render.push(o); return "w" + calls.render.length; }, reset(id) { calls.reset.push(id); } };
+  const win = {};
+  const ctx = { window: win, document: { head, createElement: () => ({}) }, Promise, setImmediate,
+    fetch: async (u) => { calls.fetch.push(u); return { json: async () => config }; } };
+  vm.runInNewContext(TS_SRC, ctx);
+  const tokenInput = { value: "" };
+  const f = { querySelector: (q) => (q.includes("cf-turnstile-response") ? tokenInput : null) };
+  const box = { hidden: true, closest: (q) => (q === "form" ? f : null) };
+  return { T: win.SWLTurnstile, head, calls, box, f, tokenInput };
+}
+(async () => {
+  const run = async (name, fn) => { try { await fn(); n++; console.log("ok   " + name); } catch (e) { console.log("FAIL " + name + ": " + e.message); process.exitCode = 1; } };
+  const KEY = "0x4AAAAAAATESTKEYONLY";
+  await run("turnstile: the shipped config has only a placeholder site key, which loads nothing", async () => {
+    assert.strictEqual(SHIPPED.turnstile_sitekey, "REPLACE_WITH_TURNSTILE_SITEKEY");
+    const e = tsEnv(SHIPPED);
+    assert.strictEqual(await e.T.mount(e.box), false);
+    assert.strictEqual(e.head.children.length, 0, "no Cloudflare script without a real key");
+    assert.strictEqual(e.box.hidden, true); assert.strictEqual(e.T.pending(e.f), false);
+  });
+  await run("turnstile: a real key loads Cloudflare's script once, renders the widget and waits for a token", async () => {
+    const e = tsEnv({ turnstile_sitekey: KEY });
+    assert.strictEqual(await e.T.mount(e.box), true);
+    assert.strictEqual(e.head.children.length, 1);
+    assert.ok(e.head.children[0].src.startsWith("https://challenges.cloudflare.com/turnstile/v0/api.js"));
+    assert.strictEqual(e.calls.render[0].sitekey, KEY); assert.strictEqual(e.box.hidden, false);
+    assert.strictEqual(e.T.pending(e.f), true, "no token yet: the form must wait");
+    e.tokenInput.value = "tok"; assert.strictEqual(e.T.pending(e.f), false);
+    e.T.resetAll(); assert.deepStrictEqual(e.calls.reset, ["w1"]);
+  });
+  await run("turnstile: a second form reuses the loaded script", async () => {
+    const e = tsEnv({ turnstile_sitekey: KEY });
+    await e.T.mount(e.box); await e.T.mount({ hidden: true, closest: () => null });
+    assert.strictEqual(e.head.children.length, 1); assert.strictEqual(e.calls.render.length, 2);
+  });
+  await run("turnstile: a blocked script or bad config never breaks the page", async () => {
+    let e = tsEnv({ turnstile_sitekey: KEY }, { blockScript: true });
+    assert.strictEqual(await e.T.mount(e.box), false); assert.strictEqual(e.T.pending(e.f), false);
+    e = tsEnv({ turnstile_sitekey: "<script>" }); assert.strictEqual(await e.T.mount(e.box), false);
+    e = tsEnv(null); assert.strictEqual(await e.T.mount(e.box), false);
+    e.T.resetAll();
+  });
+  await run("turnstile: Cloudflare's 1x/2x/3x test keys work for local tests; look-alikes and the placeholder do not", async () => {
+    const e = tsEnv({ turnstile_sitekey: "1x00000000000000000000AA" }); assert.strictEqual(await e.T.mount(e.box), true);
+    for (const bad of ["REPLACE_WITH_TURNSTILE_SITEKEY", "0x", "4x00000000000000000000AA", "0xshort", ""]) {
+      const x = tsEnv({ turnstile_sitekey: bad }); assert.strictEqual(await x.T.mount(x.box), false, bad);
+    }
+  });
+  await run("turnstile: CSP allows Cloudflare for scripts and frames only, keeps the JSON-LD hash, and the script loads before order-form.js", () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+    const ld = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html);
+    assert.ok(ld, "JSON-LD present");
+    const hash = "sha256-" + require("crypto").createHash("sha256").update(ld[1]).digest("base64");
+    assert.ok(csp.includes("'" + hash + "'"), "CSP script-src hashes the JSON-LD");
+    assert.ok(/script-src 'self'/.test(csp) && /script-src[^;]*https:\/\/challenges\.cloudflare\.com;/.test(csp), csp);
+    assert.ok(/frame-src https:\/\/challenges\.cloudflare\.com;/.test(csp), csp);
+    assert.ok(!/unsafe-inline|unsafe-eval|script-src[^;]*\*/.test(csp), csp);
+    assert.ok(html.indexOf('<script src="assets/turnstile.js">') > 0 && html.indexOf('<script src="assets/turnstile.js">') < html.indexOf('<script src="assets/order-form.js">'));
+  });
+  await run("turnstile: the order form sends the token, waits for it, and resets after every request", () => {
+    const js = fs.readFileSync(path.join(__dirname, "..", "assets", "order-form.js"), "utf8");
+    assert.ok(js.includes("turnstile_token: turnstileToken(form)"));
+    assert.ok(js.includes("SWLTurnstile.mount(tbox)") && js.includes("SWLTurnstile.pending(form)"));
+    assert.ok(/resetCheck\(\); return res/.test(js) && /resetCheck\(\); throw err/.test(js), "single-use token reset");
+    assert.ok(!js.includes("data-turnstile-sitekey"), "site key comes from config.json only");
+    assert.ok(!/secret\s*[:=]/i.test(fs.readFileSync(path.join(__dirname, "..", "assets", "turnstile.js"), "utf8")), "no secret handled in the browser");
+  });
+  console.log(n + " checkout tests passed in total (incl. Turnstile)");
+})();
+

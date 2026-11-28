@@ -28,6 +28,7 @@
 .oc-err:empty { display: none; }
 .oc-check { display: flex; gap: var(--s-3); align-items: flex-start; margin: var(--s-4) 0; font-weight: 600; }
 .oc-check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.swl-turnstile { margin: var(--s-3) 0; min-height: 0; }
 .oc-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .btn-big { width: 100%; min-height: 56px; font-size: var(--fs-lg); margin-top: var(--s-4); }
 .oc-form-done { opacity: .72; }

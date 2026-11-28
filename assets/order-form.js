@@ -1,4 +1,5 @@
-/*! SolWhale online checkout v1.0.0 (MIT, SolWhale Labs). No third-party code, no CDN.
+/*! SolWhale online checkout v1.0.0 (MIT, SolWhale Labs). No CDN. The only third-party code is Cloudflare's
+ * Turnstile bot check, loaded by turnstile.js once a site key is set in config.json.
  *
  * Order online: the page sends the product, the target address and a delivery email to the order
  * service (api.solwhalelabs.com). The service, not this page, sets the order ID, the amount, the
@@ -37,8 +38,10 @@
   function post(path, body) {
     return fetch(apiBase() + path, { method: "POST", credentials: "omit", mode: "cors",
       headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j || {} }; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j || {} }; }); })
+      .then(function (res) { resetCheck(); return res; }, function (err) { resetCheck(); throw err; });
   }
+  function resetCheck() { if (window.SWLTurnstile) window.SWLTurnstile.resetAll(); }   // a Turnstile token works once
   function fail(r) {
     if (r && r.badAnswer) return "The order service sent an unexpected answer. Nothing was charged. Please try again.";
     if (r && r.body && typeof r.body.message === "string" && r.body.message.length < 300) return r.body.message;
@@ -263,13 +266,13 @@
 
     var hp = el("input"); hp.type = "text"; hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off";
     var hpw = el("div", "oc-hp"); hpw.setAttribute("aria-hidden", "true"); hpw.appendChild(hp); body.appendChild(hpw);
-    var ts = mount.getAttribute("data-turnstile-sitekey");
-    if (ts) { var tdiv = el("div", "cf-turnstile"); tdiv.setAttribute("data-sitekey", ts); body.appendChild(tdiv); }
+    var tbox = el("div", "swl-turnstile"); tbox.hidden = true; body.appendChild(tbox);   // shown by turnstile.js when a site key is set
 
     var termsBox = el("div", "oc-terms"); body.appendChild(termsBox);
     var btn = el("button", "btn btn-primary btn-big", "Continue to payment"); btn.type = "submit"; body.appendChild(btn);
     var m = el("p", "msg"); m.setAttribute("role", "status"); m.setAttribute("aria-live", "polite"); body.appendChild(m);
     mount.appendChild(form);
+    if (window.SWLTurnstile) window.SWLTurnstile.mount(tbox);
 
     function tier() { var r = form.querySelector('input[name="product"]:checked'); return tiers.filter(function (t) { return r && t.id === r.value; })[0]; }
     function sync() {
@@ -295,6 +298,7 @@
       if (t.needs_subject && !isPubkey(tv)) { setErr(target, "Enter a valid Solana address (32 to 44 letters and numbers)."); ok = false; }
       if (!EMAIL_RE.test(ev2) || ev2.length > 64) { setErr(email, "Enter a valid email address."); ok = false; }
       if (!ok) return;
+      if (window.SWLTurnstile && window.SWLTurnstile.pending(form)) { msg(m, "Please complete the check above the button, then continue.", "err"); return; }
       var c = "USDC";
       btn.disabled = true; msg(m, "Creating your order…");
       post("/order", { product: t.id, currency: c, target: t.needs_subject ? tv : null, email: ev2,

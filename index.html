@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QR8KQE6fvWOscdn6/E3H4tNYEqU86hCn9IFVRT4qoPY='; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QR8KQE6fvWOscdn6/E3H4tNYEqU86hCn9IFVRT4qoPY=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <title>SolWhale Watch report: a one-off Solana wallet or token report | SolWhale Labs</title>
 <meta name="description" content="Order a one-off SolWhale Watch report on a Solana wallet or token, built from on-chain data. Pay in USDC. Connect only to pay.">
 <meta name="color-scheme" content="light dark">
@@ -363,6 +363,7 @@
 <script src="app.js"></script>
 <script src="assets/wallet-pay-core.js"></script>
 <script src="assets/wallet-pay.js"></script>
+<script src="assets/turnstile.js"></script>
 <script src="assets/order-form.js"></script>
 </body>
 </html>
