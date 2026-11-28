@@ -3,9 +3,9 @@
 Read-only payment verification and a static sales page for **SolWhale Watch** (Solana wallet and token
 reports, and a time-boxed alerts plan: one email digest per day, sent by the team). Buyers pay USDC or SOL with a plain transfer; a
 small Python service reads the chain, matches the payment to the order (by reference or memo only) and
-records it for the team to fulfil by email.
+records it for the team to fulfil.
 
-**Status: v0.1, email checkout open.** Buyers order by email (alerts are email only). `placeholder` is `false` in `config/product.json`, so the operator CLI can create live orders. `site.public_api` stays `false`: the sales page does not call a payment API. The receiving address is the approved Sales address.
+**Status: v0.1, online checkout.** Buyers order on the checkout page. `placeholder` is `false` in `config/product.json`, so live orders are accepted. `site.public_api` stays `false`: this sales-page tree does not call a payment API (the order Worker does). The receiving address is the approved Sales address. The 5-credit pack is not offered online in this version.
 
 The receiving address is read from the JSON file in `payment.pay_to_file` (default: `config/pay_to.example.json`). Live operators may set `$SWP_PAY_TO_FILE`. The service refuses to start unless the address is the approved Sales account. `python3 -m solwhale_pay build-site` copies the loaded value into `site/config.json` for the page.
 
@@ -55,7 +55,7 @@ order creation and validation, parsing of SOL/USDC transfers (including real mai
 reference and memo matching paths (no amount-only matching), rejection of wrong mint, wrong recipient, failed, unfinalized,
 underpayments (needs_review), early and late payments, single use of a signature, expiry, delivery hooks, the HTTP API
 (validation, rate limiting, access code withheld until paid), and checks that the receiving address is
-not hardcoded and that the page tells buyers how to order by email (with checkout open and the public API off).
+not hardcoded and that the page tells buyers to order online at checkout (with the in-page payment API off; the order Worker handles checkout).
 
 Optional live test: `E2E_RPC=http://127.0.0.1:8899 python3 scripts/devnet_e2e.py` (needs
 `solana-test-validator` and `pip install cryptography`; `E2E_MODE=memo` tests the memo path). The public

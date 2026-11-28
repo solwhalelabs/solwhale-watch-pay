@@ -1,9 +1,10 @@
 # Operator runbook (launch mode)
 
-Launch mode is **email + a poller on this box**. There is no public payment API and no tunnel.
-Buyers email `hello@solwhalelabs.com` (refund and order questions: `support@solwhalelabs.com`); both arrive in the team inbox. You create the order with the CLI, send them the payment
-details, poll the chain, then fulfil by email (via `solwhale_pro.fulfil` / `activate`).
-The sales page does not call any API.
+Launch mode is **online checkout + a poller on this box**. Customers order on the checkout page.
+The order Worker sends a signed intake message to the bot inbox (never a personal Gmail). Contact
+addresses in this repo are `hello@solwhalelabs.com` and `support@solwhalelabs.com` (questions and refunds).
+You import the signed intake (or, for operator-created orders, use the CLI), poll the chain, then fulfil
+(via `solwhale_pro.fulfil` / `activate`). This sales-page tree does not call any API.
 
 The code **never signs or sends funds**. There is no refund or send command. Refunds: No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund.
 
@@ -17,11 +18,10 @@ in-process fulfil hook. Leave it unset to skip that hook. Do not commit a machin
 path in this repo.
 Optional: `SOLANA_RPC_URL` (a free RPC by default; a keyed URL stays in the environment only).
 
-Email checkout is open (`placeholder` is false). `site.public_api` stays false: the sales page does not create orders. The CLI is how operator orders are created.
+Online checkout is open (`placeholder` is false). `site.public_api` stays false: this sales-page tree does not create orders. Most orders arrive as signed intake email from the Worker (`import-order`). The CLI is for operator-created orders only. The 5-credit pack (`bundle_5`) is not offered online in this version.
 
-## 1. Create an order
+## 1. Create an order (operator CLI)
 
-When a buyer emails the contact, asking for a product:
 
 ```bash
 # Report (needs a wallet or mint and the buyer's email)
@@ -31,8 +31,8 @@ python3 -m solwhale_pay new-order --tier wallet_report --currency USDC \
 python3 -m solwhale_pay new-order --tier token_report --currency USDC \
   --email <delivery-email> --target <MINT>
 
-# 5-credit pack or 30-day alerts (delivery email required). Webhooks are not accepted at launch.
-python3 -m solwhale_pay new-order --tier bundle_5 --currency USDC --email <delivery-email>
+# 30-day alerts (delivery email required). Webhooks are not accepted at launch.
+# bundle_5 (5 report credits) is not offered online in this version; leave it unused.
 python3 -m solwhale_pay new-order --tier alerts_30d --currency USDC --email <delivery-email>
 
 # SOL: quoted for 15 minutes from the on-chain Raydium SOL/USDC pool (no Jupiter).

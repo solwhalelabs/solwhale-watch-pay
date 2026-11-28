@@ -38,18 +38,6 @@
       }
     },
     {
-      "id": "bundle_5",
-      "name": "5 report credits",
-      "description": "Five report credits, any mix of wallet-intelligence and token due-diligence reports, activated by order ID and email.",
-      "access_days": null,
-      "needs_subject": null,
-      "needs_email": true,
-      "credits": 5,
-      "prices": {
-        "USDC": "12.00"
-      }
-    },
-    {
       "id": "alerts_30d",
       "name": "30 days of whale alerts",
       "description": "Thirty days of sampled whale-movement alerts: one email digest per day, sent by the team. A missed digest day is credited as an extra plan day. No auto-renew. A web page for alerts is not built yet.",

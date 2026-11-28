@@ -1,5 +1,5 @@
 {
-  "_comment": "Receiving address is read from payment.pay_to_file (default: config/pay_to.example.json). Live operators may set SWP_PAY_TO_FILE. The loaded address must be the approved Sales account; there is no allowlist bypass. placeholder=false opens email checkout; site.public_api stays false so the page does not create orders. The operator CLI creates orders for the email-based launch flow. Matching is by reference or memo only (no amount-based matching, no config switch). Refund policy is the wording in product.refund_policy. Fulfilment of reports uses SWP_PRO_ROOT when set; this file does not store a machine-specific path.",
+  "_comment": "Receiving address is read from payment.pay_to_file (default: config/pay_to.example.json). Live operators may set SWP_PAY_TO_FILE. The loaded address must be the approved Sales account; there is no allowlist bypass. Customers order online at checkout (the order Worker). site.public_api stays false: this sales-page tree does not call a payment API. bundle_5 is not offered online in this version (online:false); credit-fulfilment code remains for operator-created orders and overpayments. Matching is by reference or memo only. Refund policy is the wording in product.refund_policy. Fulfilment of reports uses SWP_PRO_ROOT when set; this file does not store a machine-specific path.",
   "placeholder": false,
   "product": {
     "name": "SolWhale Watch",
@@ -63,7 +63,7 @@
     {
       "id": "bundle_5",
       "name": "5 report credits",
-      "description": "Five report credits, any mix of wallet-intelligence and token due-diligence reports, activated by order ID and email.",
+      "description": "Five report credits, any mix of wallet-intelligence and token due-diligence reports. Not offered for online checkout in this version.",
       "needs_subject": null,
       "needs_email": true,
       "credits": 5,
@@ -74,7 +74,8 @@
       },
       "refund_terms": [
         "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
-      ]
+      ],
+      "online": false
     },
     {
       "id": "alerts_30d",

@@ -75,7 +75,7 @@ no ordering API, and take orders manually (create an order with `new-order`, sen
 The page's `api_base` in `config/product.json` points at whichever is chosen.
 
 ## Receiving address and checkout
-The receiving address is loaded from the JSON file in `payment.pay_to_file` (default: `config/pay_to.example.json`) or `$SWP_PAY_TO_FILE`. Load refuses to start unless the address is the approved Sales account. The verifier uses it for matching; the static page displays it from generated `site/config.json`. Email checkout is open (`placeholder: false`). `site.public_api` stays false: the page does not create orders, and buyers email the team for an order ID and Solana Pay link.
+The receiving address is loaded from the JSON file in `payment.pay_to_file` (default: `config/pay_to.example.json`) or `$SWP_PAY_TO_FILE`. Load refuses to start unless the address is the approved Sales account. The verifier uses it for matching; the static page displays it from generated `site/config.json`. Online checkout is open (`placeholder: false`). `site.public_api` stays false: this sales-page tree does not create orders. Buyers order on the checkout page; the order Worker emails a signed intake message to the team inbox.
 
 
 ## Launch mode

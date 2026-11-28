@@ -186,6 +186,8 @@ class Config:
         for t in self.tiers.values():
             if t.get("service") == "contract_check":
                 continue
+            if t.get("online") is False:
+                continue
             tiers.append({
                 "id": t["id"], "name": t["name"], "description": t["description"],
                 "access_days": t.get("access_days"), "needs_subject": t.get("needs_subject"),

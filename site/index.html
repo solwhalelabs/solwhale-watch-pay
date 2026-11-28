@@ -24,39 +24,33 @@
     <ul>
       <li>A one-off wallet intelligence report for one Solana address (5 USDC).</li>
       <li>A one-off token due-diligence report, from on-chain data only, that lists risk flags from on-chain data — not a safety rating (3 USDC).</li>
-      <li>Five report credits, used for any mix of those reports (12 USDC).</li>
       <li>30 days of sampled whale-movement alerts (9 USDC), with no auto-renew: one email digest per day, sent by the team. You pay with a plain USDC or SOL transfer on Solana mainnet-beta. We never ask for approvals or your recovery phrase.</li>
     </ul>
   </section>
 
   <section id="products">
     <h2>Products and prices</h2>
-    <p>Prices below are in USDC. SOL is accepted at the on-chain SOL/USD rate (Raydium SOL/USDC pool reserves) quoted in your order email; that SOL quote is valid for 15 minutes.</p>
-    <p class="notice">The receiving address is <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code> (Solana, USDC or SOL). Do not send funds until your order email shows this address and an exact amount.</p>
+    <p>Prices below are in USDC. SOL is accepted at the on-chain SOL/USD rate (Raydium SOL/USDC pool reserves) quoted at checkout; that SOL quote is valid for 15 minutes.</p>
+    <p class="notice">The receiving address is <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code> (Solana, USDC or SOL). Do not send funds until the checkout shows this address and an exact amount.</p>
 
     <article class="card">
       <h3>Wallet intelligence report — 5 USDC</h3>
       <p>A one-off report on a single Solana wallet, built from on-chain data read through a free Solana RPC: account type, SOL balance, token holdings, activity over the most recent 100 signatures (60 transactions analysed in detail), top programs, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window (average cost, 1.00 stable peg).</p>
-      <p><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Include the wallet address in your order email.</p>
+      <p><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Enter the wallet address in the order form at checkout.</p>
     </article>
 
     <article class="card">
       <h3>Token due-diligence report — 3 USDC</h3>
       <p>A one-off report on a single token mint, from on-chain data only. It lists risk flags from on-chain data read through a free Solana RPC — mint and freeze authority, selected Token-2022 extensions, holder concentration among the 20 largest accounts, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate.</p>
-      <p><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Include the mint address in your order email. The report also lists what was not checked, including LP locks and honeypot tests.</p>
+      <p><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Enter the mint address in the order form at checkout. The report also lists what was not checked, including LP locks and honeypot tests.</p>
     </article>
 
-    <article class="card">
-      <h3>5 report credits — 12 USDC</h3>
-      <p>Five credits, each used for one wallet-intelligence report or one token due-diligence report, in any mix.</p>
-      <p><strong>What's delivered and how:</strong> after payment is confirmed, the SolWhale Watch team emails you to confirm the credits. You then email the team the wallet or mint for each report, and each report is sent by email.</p>
-    </article>
 
     <article class="card">
       <h3>Whale alerts — 9 USDC for 30 days</h3>
       <p>A 30-day plan for sampled whale-movement alerts. There is no auto-renew. Alerts are a sample, not a complete or real-time feed: the default poll checks the latest 8 finalized blocks. Detection is heuristic (a swap leg or internal move can look like a transfer). Only priced assets (SOL, USDC, USDT, PYUSD) trigger alerts.</p>
       <p><strong>What's delivered and how:</strong> one email digest per day, sent by the team. A web page for alerts is not built yet. If a digest day is missed, that day is credited as an extra plan day.</p>
-      <p>Include a delivery email in your order email.</p>
+      <p>Enter your delivery email in the order form at checkout.</p>
     </article>
     <div id="tiers" class="cards" hidden></div>
   </section>
@@ -100,12 +94,12 @@
   <section id="how-to-pay">
     <h2>How to pay</h2>
     <ol>
-      <li>Email <a class="contact-link" href="mailto:hello@solwhalelabs.com"><span class="contact">hello@solwhalelabs.com</span></a> saying which product you want and, for a report, the wallet or mint address. For credits or alerts, include the email the team should use.</li>
-      <li>The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount in USDC or SOL.</li>
-      <li>Pay using that link, or include the order ID as the memo, sending to <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code> on Solana mainnet-beta. We never ask for approvals or your recovery phrase.</li>
-      <li>The SolWhale Watch team confirms the payment and delivers the report or alert access as described for that product.</li>
+      <li>Open the checkout, pick a product, and enter the wallet or mint address for a report and the email we should deliver to.</li>
+      <li>Pay from a Solana wallet, or scan the QR code, using the amount and Sales address the checkout shows.</li>
+      <li>The page shows your order ID and transaction ID as soon as the payment is sent.</li>
+      <li>We confirm the payment on-chain and email the report or alert access to the address you gave.</li>
     </ol>
-    <p>A payment without the link's reference or the order-ID memo cannot be matched automatically. Do not send funds until your order email shows this address and an exact amount.</p>
+    <p>A payment without the order's reference or order-ID memo cannot be matched automatically. Do not send funds until the checkout shows this address and an exact amount. Order online at <a href="https://solwhalelabs.com/solwhale-watch-pay/">solwhalelabs.com/solwhale-watch-pay</a>.</p>
 
     <form id="order-form" hidden>
       <label>Product
@@ -123,7 +117,7 @@
       <label>Delivery email
         <input id="f-contact" type="email" maxlength="64" autocomplete="email">
       </label>
-      <button type="submit" id="f-go" disabled>Email to order</button>
+      <button type="submit" id="f-go" disabled>Continue</button>
       <p id="f-msg" class="msg" role="status"></p>
       <div id="pay-box" hidden>
         <p>Amount: <strong id="pay-amount"></strong></p>
@@ -136,7 +130,7 @@
 
   <section id="status">
     <h2>Check order status</h2>
-    <p>Reply to the order email with your order ID, or write to <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>.</p>
+    <p>Questions? <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>. Keep your order ID.</p>
     <form id="status-form" hidden>
       <label>Order ID
         <input id="s-id" type="text" maxlength="20" placeholder="SWP-XXXXXXXX" spellcheck="false">
@@ -151,7 +145,7 @@
     <h2>FAQ</h2>
     <details>
       <summary>How do I pay?</summary>
-      <p>Email <a class="contact-link" href="mailto:hello@solwhalelabs.com"><span class="contact">hello@solwhalelabs.com</span></a> naming the product and any wallet, mint, or delivery email it needs. The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount. Pay on Solana mainnet-beta with that link, or put the order ID in the memo, to <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code>. Never connect a wallet.</p>
+      <p>Order online at checkout. Pick a product, enter the wallet or mint and a delivery email, then pay the exact amount shown, to <code class="pay-recipient">EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H</code>. Connect only to pay; we never ask for approvals or your recovery phrase.</p>
     </details>
     <details>
       <summary>Which network and token should I use?</summary>
@@ -163,7 +157,7 @@
     </details>
     <details>
       <summary>How is access confirmed?</summary>
-      <p>The SolWhale Watch team confirms a finalized transfer that matches your order's Solana Pay reference or order-ID memo, then emails the report or access details (as an attachment or a file link). To check status, reply to the order email with your order ID. Questions: <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>.</p>
+      <p>The SolWhale Watch team confirms a finalized transfer that matches your order's Solana Pay reference or order-ID memo, then emails the report or access details (as an attachment or a file link). Keep your order ID. Questions: <a class="support-link" href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>.</p>
     </details>
     <details>
       <summary>What data do the reports use?</summary>

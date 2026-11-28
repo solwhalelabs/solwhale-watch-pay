@@ -245,8 +245,9 @@ class ConfigTests(unittest.TestCase):
         html = (self.ROOT / "site" / "index.html").read_text()
         self.assertIn("5 USDC", html)
         self.assertIn("3 USDC", html)
-        self.assertIn("12 USDC", html)
         self.assertIn("9 USDC", html)
+        self.assertNotIn("12 USDC", html)  # bundle_5 is not offered online
+        self.assertIn('"USDC": "12.00"', (self.ROOT / "config" / "product.json").read_text())
         self.assertNotIn("10 USDC", html)
         self.assertNotIn("15 USDC", html)
         self.assertNotIn("20 USDC", html)
@@ -375,7 +376,6 @@ class SalesPage(unittest.TestCase):
                 offenders.append(str(p.relative_to(self.ROOT)))
         self.assertEqual(offenders, [], f"receiving address hardcoded in {offenders}")
 
-
     def test_published_emails_are_allowlisted(self):
         allowed = {
             "hello@solwhalelabs.com",
@@ -412,16 +412,17 @@ class SalesPage(unittest.TestCase):
         self.assertNotIn("financial advice", lead.group(1).lower())
 
 
-    def test_checkout_open_email_only_wording(self):
+    def test_checkout_open_online_wording(self):
         html = (self.ROOT / "site" / "index.html").read_text()
         low = html.lower()
         self.assertNotIn("checkout is not open yet", low)
         self.assertNotIn("do not send funds until checkout opens", low)
         self.assertNotIn("not for sale until checkout opens", low)
-        self.assertIn("naming the product and any wallet, mint, or delivery email it needs.", html)
         self.assertNotIn("draft-banner", html)
-        self.assertIn("The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount.", html)
-        self.assertIn("Do not send funds until your order email shows", html)
+        self.assertNotRegex(html, r"email your order|email to order|order email|email us|confirm the credits")
+        self.assertIn("Do not send funds until the checkout shows", html)
+        self.assertNotIn("5 report credits", html)
+        self.assertNotIn("bundle_5", json.dumps(config_mod.load().public()))
         self.assertFalse(config_mod.load().placeholder)
         self.assertTrue(config_mod.load().orders_allowed())
         self.assertFalse(config_mod.load().public_api)
