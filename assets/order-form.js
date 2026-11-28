@@ -254,12 +254,12 @@
     body.appendChild(field("Delivery email", email, "We send the report here. It never goes on-chain."));
 
     var cur = el("fieldset", "oc-cur"); cur.appendChild(el("legend", null, "Pay with"));
-    ["USDC", "SOL"].forEach(function (c, i) {
-      var lab = el("label", "oc-chip"), r = el("input"); r.type = "radio"; r.name = "currency"; r.value = c; if (i === 0) r.checked = true;
-      lab.appendChild(r); lab.appendChild(el("span", null, c + " on Solana")); cur.appendChild(lab);
-    });
+    var lab = el("p", "oc-pay-note", "Pay in USDC");
+    cur.appendChild(lab);
+    var hid = el("input"); hid.type = "hidden"; hid.name = "currency"; hid.value = "USDC";
+    cur.appendChild(hid);
     body.appendChild(cur);
-    body.appendChild(el("p", "muted small", "USDC is the exact price. A SOL amount is quoted from the on-chain SOL/USDC pool and is valid for 15 minutes."));
+    body.appendChild(el("p", "muted small", "Pay in USDC on Solana. SOL checkout is not available right now."));
 
     var hp = el("input"); hp.type = "text"; hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off";
     var hpw = el("div", "oc-hp"); hpw.setAttribute("aria-hidden", "true"); hpw.appendChild(hp); body.appendChild(hpw);
@@ -295,7 +295,7 @@
       if (t.needs_subject && !isPubkey(tv)) { setErr(target, "Enter a valid Solana address (32 to 44 letters and numbers)."); ok = false; }
       if (!EMAIL_RE.test(ev2) || ev2.length > 64) { setErr(email, "Enter a valid email address."); ok = false; }
       if (!ok) return;
-      var c = form.querySelector('input[name="currency"]:checked').value;
+      var c = "USDC";
       btn.disabled = true; msg(m, "Creating your order…");
       post("/order", { product: t.id, currency: c, target: t.needs_subject ? tv : null, email: ev2,
         website: hp.value, turnstile_token: turnstileToken(form) })

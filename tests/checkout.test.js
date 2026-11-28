@@ -62,4 +62,18 @@ t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
   assert.equal(nfa.length, 1, "NFA only once, got " + nfa.length);
   assert.ok(/<p class="nfa">Not financial advice\.<\/p>/.test(html), "NFA is the footer line");
 });
+t("checkout offers USDC only; no selectable SOL option", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  const form = fs.readFileSync(path.join(__dirname, "../assets/order-form.js"), "utf8");
+  assert.ok(html.includes("Pay in USDC"));
+  assert.ok(!html.includes("USDC or SOL"));
+  assert.ok(!html.includes("Pay in USDC or SOL"));
+  assert.ok(form.includes("Pay in USDC"));
+  assert.ok(form.includes('hid.value = "USDC"') || form.includes('value = "USDC"'));
+  assert.ok(!form.includes('["USDC", "SOL"]'));
+  assert.ok(!/r\.value = c.*SOL|value: "SOL"|value="SOL"/.test(form));
+  assert.ok(form.includes('var c = "USDC"'));
+  assert.ok(form.includes("SOL checkout is not available right now"));
+});
+
 console.log(n + " checkout tests passed");
