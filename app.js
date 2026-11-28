@@ -64,7 +64,7 @@
   function describe(s) {
     if (s.status === "pending") return "Waiting for a finalized payment. Expires " + fmtDate(s.expires_at) + ".";
     if (s.status === "paid") return "Payment confirmed.";
-    if (s.status === "expired") return "This order expired. Create a new one; if you paid, contact support.";
+    if (s.status === "expired") return "This order expired. Create a new one; if you paid, write to support@solwhalelabs.com.";
     return s.message || ("Status: " + s.status);
   }
 
