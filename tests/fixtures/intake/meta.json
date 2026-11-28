@@ -1,0 +1,16 @@
+{
+  "t0": 1800000000,
+  "quote_seed_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+  "quote_pubkey_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+  "quote_code": "q1.eyJvIjoiU1dQLUdaTEJUSE9FIiwidSI6IjQ1MC4wMCIsImQiOiI1IGRheXMgZnJvbSB0aGUgY2xvY2sgc3RhcnQiLCJzIjoiVmF1bHQgYW5kIHJvdXRlciBjb250cmFjdHMsIGFib3V0IDEsODAwIGxpbmVzIiwiaSI6MTgwMDAwMDAwMCwieCI6MTgwMDYwNDgwMH0.aa17d4bef22c5143584097d996b96a18ce5605e06dcd07acd68b0de3dd045ee470c432bfedcacc41d44a716bf3b0cf074edf4c41f4e015aeb3f79afb96a4840f",
+  "quote_payload": {
+    "o": "SWP-GZLBTHOE",
+    "u": "450.00",
+    "d": "5 days from the clock start",
+    "s": "Vault and router contracts, about 1,800 lines",
+    "i": 1800000000,
+    "x": 1800604800
+  },
+  "order_sol": "SWP-BK6DRX6C",
+  "cc_custom": "SWP-GZLBTHOE"
+}

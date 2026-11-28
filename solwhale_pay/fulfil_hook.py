@@ -42,6 +42,9 @@ def write_paid_order(state_dir, rec):
 
 def fulfil_record(cfg, rec, log=print):
     """Call solwhale_pro.fulfil.fulfil_order. Failures are logged; the payment stays paid."""
+    if cfg.tiers.get(rec.get("tier"), {}).get("service") == "contract_check":
+        log(f"fulfil {rec['order_id']}: Contract Check is reviewed by hand (cc-list shows it as paid)")
+        return {"status": "manual", "service": "contract_check"}
     root = os.environ.get("SWP_PRO_ROOT") or (str(cfg.pro_root) if cfg.pro_root else "")
     if not root:
         log(f"fulfil skipped for {rec['order_id']}: SWP_PRO_ROOT not set")

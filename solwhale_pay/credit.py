@@ -13,6 +13,16 @@ def credit_for(cfg, order, paid_atomic):
     price = int(order["amount_atomic"])
     paid = int(paid_atomic)
     over = max(0, paid - price)
+    tier = cfg.tiers[order["tier_id"]]
+    if tier.get("service") == "contract_check":
+        # Contract Check terms: the excess is refunded on request, otherwise credited toward a later
+        # review. No Watch credits or alert days.
+        return {
+            "overpayment_atomic": over, "extra_units": 0, "extra_credits": 0, "extra_access_days": 0,
+            "residual_atomic": over, "residual_usdc_atomic": _residual_usdc_atomic(cfg, order, over),
+            "residual_credits": 0, "leftover_usdc_atomic": 0, "notice": over > 0,
+            "policy": "contract_check_refund_on_request_or_review_credit",
+        }
     extra_units = (paid // price - 1) if paid >= price and price else 0
     residual = (paid % price) if paid >= price and price else 0
     tier = cfg.tiers[order["tier_id"]]
@@ -55,6 +65,9 @@ def credit_note(credit):
     if not credit or credit.get("overpayment_atomic", 0) <= 0:
         return None
     bits = []
+    if credit.get("policy") == "contract_check_refund_on_request_or_review_credit":
+        return (f"Contract Check overpayment {credit['overpayment_atomic']} atomic "
+                f"(~{credit['residual_usdc_atomic']} USDC atomic): refund on request, otherwise credit toward a later review")
     if credit.get("extra_credits"):
         bits.append(f"+{credit['extra_credits']} credit(s)")
     if credit.get("extra_access_days"):

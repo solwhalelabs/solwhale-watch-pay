@@ -74,6 +74,12 @@ class Config:
         self.delivery_sla_seconds = int(pay.get("delivery_sla_hours", 24)) * 3600
         self.overpay_notice = {k: int(v) for k, v in pay.get("overpayment_notice_atomic", {}).items()}
         self.tiers = {t["id"]: t for t in raw.get("tiers", [])}
+        self.cc = load_contract_check(self.root)
+        for t in self.cc.get("products", []):
+            self.tiers[t["id"]] = {
+                "needs_subject": None, "needs_email": True, "credits": 0, "access_days": None,
+                "fulfil": "manual", **t, "service": "contract_check",
+            }
         self.placeholder = bool(raw.get("placeholder", False))
         self.public_api = bool(raw.get("site", {}).get("public_api", False))
         env_rpc = (os.environ.get("SOLANA_RPC_URL") or "").strip()
@@ -155,10 +161,31 @@ class Config:
         """Public/HTTP checkout. The operator CLI may create orders even while this is false."""
         return (not self.placeholder) or self.allow_placeholder
 
+    def refund_terms(self, tier_id):
+        """Per-product refund and policy lines shown at checkout."""
+        t = self.tiers[tier_id]
+        terms = t.get("refund_terms")
+        if not terms:
+            raise ConfigError(f"tier {tier_id}: refund_terms missing")
+        return list(terms)
+
+    def public_contract_check(self):
+        """Public fields for the Contract Check checkout page (its own products and policy)."""
+        out = []
+        for t in self.tiers.values():
+            if t.get("service") != "contract_check":
+                continue
+            out.append({"id": t["id"], "tier": t["tier"], "name": t["name"], "description": t.get("description"),
+                        "quoted": bool(t.get("quoted")), "prices": {"USDC": t["prices"]["USDC"]},
+                        "refund_terms": list(t["refund_terms"])})
+        return out
+
     def public(self):
         """Fields safe to publish on the static sales page."""
         tiers = []
         for t in self.tiers.values():
+            if t.get("service") == "contract_check":
+                continue
             tiers.append({
                 "id": t["id"], "name": t["name"], "description": t["description"],
                 "access_days": t.get("access_days"), "needs_subject": t.get("needs_subject"),
@@ -180,6 +207,23 @@ class Config:
             "delivery_instructions": self.raw.get("delivery", {}).get("instructions"),
             "api_base": self.raw.get("site", {}).get("api_base", ""),
         }
+
+
+def load_contract_check(root=ROOT):
+    """Contract Check products (config/contract_check.json or $SWP_CC_CONFIG). Missing file: none."""
+    env = os.environ.get("SWP_CC_CONFIG")
+    p = Path(env) if env else Path(root) / "config" / "contract_check.json"
+    if not p.is_file():
+        return {}
+    with open(p) as f:
+        cc = json.load(f)
+    for t in cc.get("products", []):
+        if not t.get("refund_terms"):
+            raise ConfigError(f"{t.get('id')}: Contract Check product needs its own refund_terms")
+        text = " ".join(t["refund_terms"]).lower()
+        if "no cash refunds" in text or "overpayments are credited" in text:
+            raise ConfigError(f"{t.get('id')}: Contract Check must not use the Watch refund text")
+    return cc
 
 
 def load(path=None) -> Config:

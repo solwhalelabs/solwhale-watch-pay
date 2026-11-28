@@ -1,4 +1,5 @@
 import json
+import re
 import os
 import unittest
 from pathlib import Path
@@ -363,6 +364,9 @@ class SalesPage(unittest.TestCase):
                 continue
             if p.resolve() in {a.resolve() for a in allowed}:
                 continue
+            # Signed intake-email fixtures (made by the order Worker) must carry the Sales address.
+            if p.parent.resolve() == (self.ROOT / "tests" / "fixtures" / "intake").resolve():
+                continue
             try:
                 text = p.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError):
@@ -370,6 +374,43 @@ class SalesPage(unittest.TestCase):
             if addr in text:
                 offenders.append(str(p.relative_to(self.ROOT)))
         self.assertEqual(offenders, [], f"receiving address hardcoded in {offenders}")
+
+
+    def test_published_emails_are_allowlisted(self):
+        allowed = {
+            "hello@solwhalelabs.com",
+            "support@solwhalelabs.com",
+            "orders@solwhalelabs.com",
+        }
+        email_re = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+        files = []
+        for r in (self.ROOT / "site", self.ROOT / "docs", self.ROOT / "README.md"):
+            if r.is_file():
+                files.append(r)
+            elif r.is_dir():
+                files.extend(
+                    p for p in r.rglob("*")
+                    if p.is_file() and p.suffix.lower() in {".html", ".md", ".txt"}
+                )
+        offenders = []
+        for path in files:
+            for addr in email_re.findall(path.read_text(encoding="utf-8")):
+                if addr.lower() not in allowed:
+                    offenders.append(f"{path.relative_to(self.ROOT)}:{addr}")
+        self.assertEqual(offenders, [], f"email not on the allowlist: {offenders}")
+
+    def test_nfa_is_footer_only(self):
+        html = (self.ROOT / "site" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"Not financial advice\.", html)), 1)
+        start, end = html.find("<footer"), html.find("</footer>")
+        self.assertGreaterEqual(start, 0)
+        self.assertGreater(end, start)
+        self.assertIn("Not financial advice.", html[start:end + len("</footer>")])
+        self.assertNotIn("Not financial advice.", html[: html.find("<body")])
+        lead = re.search(r'id="product-summary">([^<]+)', html)
+        self.assertIsNotNone(lead)
+        self.assertNotIn("financial advice", lead.group(1).lower())
+
 
     def test_checkout_open_email_only_wording(self):
         html = (self.ROOT / "site" / "index.html").read_text()
@@ -387,7 +428,6 @@ class SalesPage(unittest.TestCase):
         self.assertFalse(hasattr(config_mod.load(), "unique_fallback") and config_mod.load().unique_fallback)
         self.assertIn("hello@solwhalelabs.com", html)
         self.assertIn("support@solwhalelabs.com", html)
-        self.assertNotIn("58av4qa1@mail.grokbot.com", html)
         self.assertIn("This does not promise a cash refund.", html)
         self.assertNotIn("webhook", html.lower())
         self.assertNotIn("Telegram", html)
@@ -404,7 +444,8 @@ class SalesPage(unittest.TestCase):
         ids = ["product-headline", "what", "products", "sample", "how-to-pay", "status", "faq", "disclaimer"]
         pos = [html.index(f'id="{i}"') for i in ids]
         self.assertEqual(pos, sorted(pos))
-        self.assertIn("On-chain Solana reports from on-chain data", html)
+        self.assertIn("On-chain Solana reports from our data sources", html)
+        self.assertNotRegex(html.lower(), r"\bpublic\b")
         self.assertIn("not a full indexer", html)
         self.assertIn("not financial, investment, legal or tax advice", html.lower())
         self.assertNotIn("walletconnect", html.lower())

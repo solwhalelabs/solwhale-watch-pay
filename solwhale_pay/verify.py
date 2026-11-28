@@ -126,6 +126,9 @@ class Verifier:
         if ok and not review:
             fresh = self.store.get_order(order["id"])
             self.log(f"PAID {order['id']} via {method} sig={sig[:12]}.. {cn or ''}".rstrip())
+            if self.cfg.tiers.get(order["tier_id"], {}).get("service") == "contract_check":
+                from . import cc as cc_mod
+                cc_mod.on_paid(self.store, fresh, now=now)
             self.on_paid(fresh)
             return True
         if ok and review:
@@ -258,6 +261,25 @@ class Verifier:
             except RpcError as e:
                 self.log(f"rpc error refreshing {order_id}: {e}")
         return self.store.get_order(order_id)
+
+    def check_hinted_signature(self, order, signature):
+        """A signature reported by the buyer's browser (online checkout). Treated only as a pointer:
+        it must be finalized, pay the Sales address in the order's currency, and carry this order's
+        reference or memo. Otherwise nothing is recorded (no needs_review from an unverified hint)."""
+        with self._lock:
+            tx = self.rpc.get_transaction(signature)
+            if tx is None:
+                return {"ok": False, "error": "transaction not found or not finalized yet"}
+            p = parse_payment(tx, self.cfg, order["currency"])
+            if not p:
+                return {"ok": False, "error": "transaction is not a payment to the Sales address in this currency"}
+            has_ref = order["reference"] in p["keys"]
+            has_memo = order["id"] in memo_order_ids(tx)
+            if not (has_ref or has_memo):
+                return {"ok": False, "error": "transaction does not carry this order's reference or memo"}
+            paid = self._accept(order, signature, p, "reference" if has_ref else "memo")
+            row = self.store.get_order(order["id"])
+            return {"ok": True, "status": row["status"], "auto_unlocked": bool(paid)}
 
     def attach_signature(self, order_id, signature, operator_note=None):
         """Operator-assisted review of a pasted transaction signature.

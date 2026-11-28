@@ -28,6 +28,8 @@ NEW_COLS = {
     "webhook_url": "TEXT", "overpayment_atomic": "INTEGER", "credit_json": "TEXT",
     "delivered_at": "INTEGER", "payer": "TEXT", "sol_quote_usd": "TEXT",
     "sol_quote_expires_at": "INTEGER", "sol_quote_source": "TEXT",
+    # "web" for orders imported from the online checkout's signed intake email; NULL for CLI orders.
+    "source": "TEXT",
 }
 
 
@@ -87,17 +89,28 @@ class Store:
     def insert_order(self, o):
         row = {
             "webhook_url": None, "sol_quote_usd": None, "sol_quote_expires_at": None,
-            "sol_quote_source": None, **o,
+            "sol_quote_source": None, "source": None, **o,
         }
         if row.get("sol_quote_usd") is not None:
             row["sol_quote_usd"] = str(row["sol_quote_usd"])
         with self.lock:
             self.db.execute(
                 "INSERT INTO orders(id,tier_id,currency,amount_atomic,unique_atomic,reference,contact,subject,"
-                "webhook_url,status,created_at,expires_at,access_code,sol_quote_usd,sol_quote_expires_at,sol_quote_source)"
+                "webhook_url,status,created_at,expires_at,access_code,sol_quote_usd,sol_quote_expires_at,sol_quote_source,source)"
                 " VALUES(:id,:tier_id,:currency,:amount_atomic,:unique_atomic,:reference,:contact,:subject,"
-                ":webhook_url,'pending',:created_at,:expires_at,:access_code,:sol_quote_usd,:sol_quote_expires_at,:sol_quote_source)",
+                ":webhook_url,'pending',:created_at,:expires_at,:access_code,:sol_quote_usd,:sol_quote_expires_at,:sol_quote_source,:source)",
                 row)
+
+    def replace_payment(self, o):
+        """New payment details for a still-pending order (SOL re-quote / Custom acceptance)."""
+        with self.lock:
+            cur = self.db.execute(
+                "UPDATE orders SET currency=?, amount_atomic=?, reference=?, created_at=?, expires_at=?, "
+                "sol_quote_usd=?, sol_quote_expires_at=?, sol_quote_source=? WHERE id=? AND status='pending'",
+                (o["currency"], o["amount_atomic"], o["reference"], o["created_at"], o["expires_at"],
+                 None if o.get("sol_quote_usd") is None else str(o["sol_quote_usd"]),
+                 o.get("sol_quote_expires_at"), o.get("sol_quote_source"), o["id"]))
+            return cur.rowcount == 1
 
     def count_pending(self):
         return self.q("SELECT COUNT(*) c FROM orders WHERE status='pending'")[0]["c"]

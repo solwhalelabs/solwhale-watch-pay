@@ -1,0 +1,61 @@
+{
+  "_comment": "Contract Check products for the online checkout. Prices are locked here (USDC) and in the order Worker. Each product carries its OWN refund_terms; the Watch refund text must never appear here (tests/test_contract_check.py). cc_custom has a minimum price; its exact amount comes from an approved, signed quote.",
+  "service": "contract_check",
+  "disclaimer": "Quick security review; not a full audit; no guarantee that the code is safe.",
+  "session_hours": 24,
+  "quote_valid_days": 7,
+  "products": [
+    {
+      "id": "cc_quick",
+      "tier": "quick",
+      "name": "Contract Check Quick",
+      "description": "1 contract, up to about 300 lines. Report emailed within 48 hours of the clock start.",
+      "prices": {"USDC": "49.00"},
+      "quoted": false,
+      "refund_terms": [
+        "Quick security review; not a full audit; no guarantee that the code is safe.",
+        "Full refund if we decline, or if you cancel before we start.",
+        "Full refund if delivery is more than 2 days late, including after a late delivery.",
+        "No refund once the report is delivered on time.",
+        "Overpayments: the excess is refunded on request, otherwise credited toward a later review.",
+        "One free re-check of the listed findings if a fix commit arrives within 14 days of delivery.",
+        "Questions or refunds: support@solwhalelabs.com."
+      ]
+    },
+    {
+      "id": "cc_standard",
+      "tier": "standard",
+      "name": "Contract Check Standard",
+      "description": "Up to about 1,000 lines (one repo or module). Report emailed within 3 to 4 days of the clock start.",
+      "prices": {"USDC": "149.00"},
+      "quoted": false,
+      "refund_terms": [
+        "Quick security review; not a full audit; no guarantee that the code is safe.",
+        "Full refund if we decline, or if you cancel before we start.",
+        "Full refund if delivery is more than 2 days late, including after a late delivery.",
+        "No refund once the report is delivered on time.",
+        "Overpayments: the excess is refunded on request, otherwise credited toward a later review.",
+        "One free re-check of the listed findings if a fix commit arrives within 14 days of delivery.",
+        "Questions or refunds: support@solwhalelabs.com."
+      ]
+    },
+    {
+      "id": "cc_custom",
+      "tier": "custom",
+      "name": "Contract Check Custom",
+      "description": "More than about 1,000 lines, several modules, an unusual stack or a tight deadline. Quoted; delivery time agreed in the quote.",
+      "prices": {"USDC": "299.00"},
+      "quoted": true,
+      "max_quote_usdc": "5000.00",
+      "refund_terms": [
+        "Quick security review; not a full audit; no guarantee that the code is safe.",
+        "Full refund if we decline, or if you cancel before we start.",
+        "Full refund if delivery is more than 2 days late, including after a late delivery.",
+        "No refund once the report is delivered on time.",
+        "Overpayments: the excess is refunded on request, otherwise credited toward a later review.",
+        "One free re-check of the listed findings if a fix commit arrives within 14 days of delivery.",
+        "Questions or refunds: support@solwhalelabs.com."
+      ]
+    }
+  ]
+}

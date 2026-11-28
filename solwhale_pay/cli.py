@@ -84,6 +84,26 @@ def main(argv=None):
     att = sub.add_parser("attach-sig", help="operator: attach a pasted tx signature (needs_review if no reference/memo; never amount-matches)")
     att.add_argument("order_id")
     att.add_argument("signature")
+    io = sub.add_parser("import-order", help="import online-checkout order email(s) signed by the order Worker")
+    io.add_argument("files", nargs="*", help="saved email text files (default: read one email from stdin)")
+    it = sub.add_parser("import-tx", help="import a buyer's tx hint email from the order Worker (pointer only)")
+    it.add_argument("files", nargs="*", help="saved email text files (default: stdin)")
+    ccl = sub.add_parser("cc-list", help="Contract Check requests and their states")
+    ccl.add_argument("--state")
+    ccs = sub.add_parser("cc-state", help="move a Contract Check request to a new state (checked transitions)")
+    ccs.add_argument("request_id")
+    ccs.add_argument("state")
+    ccs.add_argument("--note")
+    ccq = sub.add_parser("cc-quote", help="draft a Custom quote (moves to the internal approval state; sends nothing)")
+    ccq.add_argument("request_id")
+    ccq.add_argument("--usdc", required=True, help="exact USDC price, two decimals, 299.00 to 5000.00")
+    ccq.add_argument("--delivery", required=True, help="delivery time, e.g. '5 days from the clock start'")
+    ccq.add_argument("--scope", required=True)
+    cca = sub.add_parser("cc-approve", help="after CEO approval: sign the quote and print the customer link (sends nothing)")
+    cca.add_argument("request_id")
+    cck = sub.add_parser("cc-keygen", help="make the quote signing key file (mode 600) and print its public key")
+    cck.add_argument("path")
+    sub.add_parser("cc-config", help="print the Contract Check public product fields (prices and refund_terms)")
     sv = sub.add_parser("serve", help="HTTP API (not used at launch; public_api stays false)")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8787)
@@ -99,7 +119,40 @@ def main(argv=None):
         out.write_text(json.dumps(cfg.public(), indent=2) + "\n")
         print(f"wrote {out}")
         return 0
+    if args.cmd in ("cc-keygen", "cc-config"):
+        from . import cc as cc_mod
+        if args.cmd == "cc-config":
+            print(json.dumps(cfg.public_contract_check(), indent=2))
+            return 0
+        try:
+            print(json.dumps({"key_file": args.path, "quote_pubkey_hex": cc_mod.keygen(args.path)}, indent=2))
+        except cc_mod.CCError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        return 0
     cfg, store, verifier = _setup(args)
+    if args.cmd.startswith("cc-"):
+        from . import cc as cc_mod
+        try:
+            if args.cmd == "cc-list":
+                cc_mod.ensure(store)
+                sql, a = "SELECT id,product,state,contact_email,quote_usdc,clock_started_at FROM cc_requests", ()
+                if args.state:
+                    sql, a = sql + " WHERE state=?", (args.state,)
+                for r in store.q(sql + " ORDER BY created_at", a):
+                    print(*[("-" if v is None else v) for v in tuple(r)])
+                return 0
+            if args.cmd == "cc-state":
+                r = cc_mod.set_state(store, args.request_id, args.state, note=args.note)
+            elif args.cmd == "cc-quote":
+                r = cc_mod.draft_quote(store, args.request_id, args.usdc, args.delivery, args.scope, cfg)
+            else:
+                r = cc_mod.approve_quote(store, args.request_id, cc_mod.load_quote_key())
+            print(json.dumps({k: v for k, v in r.items() if k != "history"}, indent=2))
+            return 0
+        except cc_mod.CCError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
     if args.cmd == "new-order":
         if cfg.placeholder:
             print("note: public checkout is still closed (placeholder=true); this CLI order is for the email flow",
@@ -151,6 +204,27 @@ def main(argv=None):
         o = store.add_credit(args.order_id, added, note=args.note or "manual SLA/operator credit")
         print(json.dumps({"order_id": args.order_id, "credit": o and o.get("credit_json")}, indent=2))
         return 0 if o else 1
+    elif args.cmd in ("import-order", "import-tx"):
+        from .intake import IntakeError, import_order, import_txhint, public_key
+        try:
+            pk = public_key()
+        except IntakeError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        texts = [(f, open(f, encoding="utf-8", errors="replace").read()) for f in args.files] or [("-", sys.stdin.read())]
+        rc = 0
+        for name, text in texts:
+            try:
+                if args.cmd == "import-order":
+                    res = import_order(cfg, store, text, pubkey=pk)
+                else:
+                    res = import_txhint(cfg, store, verifier, text, pubkey=pk)
+            except IntakeError as e:
+                res, rc = {"error": str(e)}, 1
+            print(json.dumps({"file": name, **res}))
+            if isinstance(res, dict) and res.get("ok") is False:
+                rc = 1
+        return rc
     elif args.cmd == "attach-sig":
         # Operator-assisted: buyer pasted a tx signature. If it has this order's reference or memo,
         # the usual amount rules apply. If it has neither, it is recorded as needs_review and never

@@ -3,8 +3,8 @@
   "placeholder": false,
   "product": {
     "name": "SolWhale Watch",
-    "headline": "On-chain Solana reports from on-chain data",
-    "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from on-chain Solana data. It samples on-chain activity; it is not a full indexer, and it is not financial advice.",
+    "headline": "On-chain Solana reports from our data sources",
+    "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from on-chain Solana data. We do the digging, filtering and packaging. It samples on-chain activity; it is not a full indexer.",
     "source_url": "https://github.com/solwhalelabs/solwhale-watch-pay",
     "contact": "hello@solwhalelabs.com",
     "refund_policy": "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
@@ -39,7 +39,10 @@
       "access_days": null,
       "prices": {
         "USDC": "5.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     },
     {
       "id": "token_report",
@@ -52,7 +55,10 @@
       "access_days": null,
       "prices": {
         "USDC": "3.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     },
     {
       "id": "bundle_5",
@@ -65,7 +71,10 @@
       "access_days": null,
       "prices": {
         "USDC": "12.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     },
     {
       "id": "alerts_30d",
@@ -78,7 +87,10 @@
       "access_days": 30,
       "prices": {
         "USDC": "9.00"
-      }
+      },
+      "refund_terms": [
+        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+      ]
     }
   ],
   "delivery": {
