@@ -1,0 +1,4 @@
+{
+  "_comment": "In-repo pay-to file used as the default for tests and a self-contained clone. Live operators may set SWP_PAY_TO_FILE to another JSON file with a pay_to field. The loaded address must be the approved Sales account; the allowlist cannot be bypassed.",
+  "pay_to": "AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6"
+}

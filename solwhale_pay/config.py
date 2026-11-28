@@ -1,0 +1,181 @@
+"""Config loading and validation. The config file holds no secrets; env vars override paths/RPC.
+
+The receiving address is read from the JSON file in payment.pay_to_file
+(default: config/pay_to.example.json) or $SWP_PAY_TO_FILE / $SOLWHALE_PRODUCT_JSON.
+Config load then checks it against the approved Sales allowlist and refuses to start
+on any other value (including payment.recipient or a pay_to file / env path that
+points elsewhere). There is no environment variable that bypasses the allowlist.
+"""
+import json
+import os
+from pathlib import Path
+
+from .base58 import is_valid_pubkey
+from .solanapay import str_to_atomic
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_CONFIG = ROOT / "config" / "product.json"
+SOL_DECIMALS = 9
+CURRENCIES = ("USDC", "SOL")
+DEFAULT_PAY_TO_FILE = ROOT / "config" / "pay_to.example.json"
+# Only this Sales account may receive payments. A wrong env path or leftover recipient must not start.
+APPROVED_SALES = "AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6"
+ALLOWED_RECIPIENTS = frozenset({APPROVED_SALES})
+
+
+class ConfigError(Exception):
+    pass
+
+
+def resolve_pay_to_file(raw, root=ROOT):
+    env = os.environ.get("SWP_PAY_TO_FILE") or os.environ.get("SOLWHALE_PRODUCT_JSON")
+    if env:
+        return Path(env)
+    specified = (raw.get("payment") or {}).get("pay_to_file")
+    if specified:
+        p = Path(specified)
+        return p if p.is_absolute() else (root / p)
+    return DEFAULT_PAY_TO_FILE
+
+
+def load_pay_to(raw, root=ROOT):
+    """Return the Sales receiving address from the configured pay_to file."""
+    path = resolve_pay_to_file(raw, root)
+    if not path.is_file():
+        raise ConfigError(f"pay_to file not found: {path}. Set SWP_PAY_TO_FILE or payment.pay_to_file.")
+    with open(path) as f:
+        pro = json.load(f)
+    addr = pro.get("pay_to", "")
+    if not is_valid_pubkey(addr):
+        raise ConfigError(f"{path}: pay_to is not a valid Solana address")
+    return addr, path.resolve()
+
+
+class Config:
+    def __init__(self, raw: dict, root=None):
+        self.raw = raw
+        self.root = Path(root) if root else ROOT
+        pay = raw.get("payment", {})
+        # Tests may inject a recipient to avoid touching the pro file; production configs must not.
+        if pay.get("recipient"):
+            if not is_valid_pubkey(pay["recipient"]):
+                raise ConfigError("payment.recipient is not a valid Solana address")
+            self.recipient = pay["recipient"]
+            self.pay_to_file = None
+        else:
+            self.recipient, self.pay_to_file = load_pay_to(raw, self.root)
+        self.usdc_mint = pay.get("usdc_mint", "")
+        self.usdc_decimals = int(pay.get("usdc_decimals", 6))
+        self.ttl_seconds = int(pay.get("order_ttl_minutes", 1440)) * 60
+        self.sol_quote_seconds = int(pay.get("sol_quote_valid_minutes", 15)) * 60
+        self.grace_seconds = int(pay.get("expiry_grace_minutes", 60)) * 60
+        self.skew = int(pay.get("clock_skew_seconds", 120))
+        self.delivery_sla_seconds = int(pay.get("delivery_sla_hours", 24)) * 3600
+        self.overpay_notice = {k: int(v) for k, v in pay.get("overpayment_notice_atomic", {}).items()}
+        self.tiers = {t["id"]: t for t in raw.get("tiers", [])}
+        self.placeholder = bool(raw.get("placeholder", False))
+        self.public_api = bool(raw.get("site", {}).get("public_api", False))
+        self.rpc_url = os.environ.get("SOLANA_RPC_URL") or raw.get("network", {}).get("rpc_url", "")
+        self.data_dir = Path(os.environ.get("SWP_DATA_DIR") or (self.root / "data"))
+        self.allow_placeholder = os.environ.get("SWP_ALLOW_PLACEHOLDER") == "1"
+        pro = os.environ.get("SWP_PRO_ROOT") or (raw.get("delivery") or {}).get("pro_root") or ""
+        pro = str(pro).strip()
+        if pro:
+            self.pro_root = Path(pro)
+            if not self.pro_root.is_absolute():
+                self.pro_root = (self.root / self.pro_root).resolve()
+        else:
+            self.pro_root = None
+        env_recipient = os.environ.get("SWP_RECIPIENT")
+        if env_recipient:
+            if not is_valid_pubkey(env_recipient):
+                raise ConfigError("SWP_RECIPIENT is not a valid Solana address")
+            self.recipient = env_recipient
+        self._check_recipient_allowlist()
+        self.validate()
+
+    def _check_recipient_allowlist(self):
+        """Refuse to start unless the loaded address is the approved Sales account.
+
+        There is no environment variable or runtime switch that bypasses this check.
+        Tests that parse fixture transactions to another owner temporarily add that
+        address to this module's ALLOWED_RECIPIENTS in tests/helpers.py only.
+        """
+        if self.recipient in ALLOWED_RECIPIENTS:
+            return
+        raise ConfigError(
+            "recipient is not the approved Sales address; refusing to start. "
+            "Check payment.pay_to_file, payment.recipient, SWP_PAY_TO_FILE, SOLWHALE_PRODUCT_JSON and SWP_RECIPIENT."
+        )
+
+    def decimals(self, currency):
+        return self.usdc_decimals if currency == "USDC" else SOL_DECIMALS
+
+    def price_usdc_atomic(self, tier_id):
+        t = self.tiers[tier_id]
+        raw = t.get("prices", {}).get("USDC") or t.get("price_usdc")
+        return str_to_atomic(str(raw), self.usdc_decimals)
+
+    def price_atomic(self, tier_id, currency):
+        if currency != "USDC":
+            raise ConfigError("SOL amounts are quoted at order time; there is no fixed SOL list price")
+        return self.price_usdc_atomic(tier_id)
+
+    def credit_unit_usdc_atomic(self):
+        """USDC atomic units per credit, from the 5-credit pack if present, else the cheapest 1-credit product."""
+        if "bundle_5" in self.tiers and self.tiers["bundle_5"].get("credits"):
+            return self.price_usdc_atomic("bundle_5") // int(self.tiers["bundle_5"]["credits"])
+        ones = [tid for tid, t in self.tiers.items() if int(t.get("credits") or 0) == 1]
+        if not ones:
+            return self.usdc_decimals and 10 ** self.usdc_decimals
+        return min(self.price_usdc_atomic(tid) for tid in ones)
+
+    def overpay_notice_atomic(self, currency):
+        return int(self.overpay_notice.get(currency, 0))
+
+    def validate(self):
+        if not is_valid_pubkey(self.usdc_mint):
+            raise ConfigError("payment.usdc_mint is not a valid mint address")
+        if not self.tiers:
+            raise ConfigError("no tiers configured")
+        for tid, t in self.tiers.items():
+            try:
+                self.price_usdc_atomic(tid)
+            except Exception:
+                raise ConfigError(f"tier {tid}: bad or missing USDC price")
+
+    def orders_allowed(self):
+        """Public/HTTP checkout. The operator CLI may create orders even while this is false."""
+        return (not self.placeholder) or self.allow_placeholder
+
+    def public(self):
+        """Fields safe to publish on the static sales page."""
+        tiers = []
+        for t in self.tiers.values():
+            tiers.append({
+                "id": t["id"], "name": t["name"], "description": t["description"],
+                "access_days": t.get("access_days"), "needs_subject": t.get("needs_subject"),
+                "needs_email": t.get("needs_email"), "credits": t.get("credits"),
+                "prices": {"USDC": t.get("prices", {}).get("USDC") or str(t.get("price_usdc"))},
+            })
+        prod = self.raw.get("product", {})
+        return {
+            "placeholder": self.placeholder,
+            "public_api": self.public_api,
+            "product": {"name": prod.get("name"), "headline": prod.get("headline"),
+                        "summary": prod.get("summary"),
+                        "source_url": prod.get("source_url"), "contact": prod.get("contact"),
+                        "refund_policy": prod.get("refund_policy")},
+            "cluster": self.raw.get("network", {}).get("cluster"),
+            "recipient": self.recipient,
+            "usdc_mint": self.usdc_mint,
+            "tiers": tiers,
+            "delivery_instructions": self.raw.get("delivery", {}).get("instructions"),
+            "api_base": self.raw.get("site", {}).get("api_base", ""),
+        }
+
+
+def load(path=None) -> Config:
+    p = Path(path or os.environ.get("SWP_CONFIG") or DEFAULT_CONFIG)
+    with open(p) as f:
+        return Config(json.load(f), root=p.parent.parent if p.name == "product.json" else ROOT)

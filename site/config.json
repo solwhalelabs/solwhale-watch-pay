@@ -1,0 +1,67 @@
+{
+  "placeholder": true,
+  "public_api": false,
+  "product": {
+    "name": "SolWhale Watch",
+    "headline": "On-chain Solana reports, no wallet connect",
+    "summary": "SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from public Solana data. It samples on-chain activity; it is not a full indexer, and it is not financial advice.",
+    "source_url": "PLACEHOLDER: public GitHub repo URL once published (sks1578/solwhale-watch-pay)",
+    "contact": "58av4qa1@mail.grokbot.com",
+    "refund_policy": "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+  },
+  "cluster": "mainnet-beta",
+  "recipient": "AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6",
+  "usdc_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "tiers": [
+    {
+      "id": "wallet_report",
+      "name": "Wallet intelligence report",
+      "description": "A one-off report on a single Solana wallet, built from public RPC data: account type, SOL and token holdings, recent activity, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed.",
+      "access_days": null,
+      "needs_subject": "wallet",
+      "needs_email": true,
+      "credits": 1,
+      "prices": {
+        "USDC": "5.00"
+      }
+    },
+    {
+      "id": "token_report",
+      "name": "Token due-diligence report",
+      "description": "A one-off report on a single token mint. It lists risk flags from public data \u2014 mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. The report also lists what was not checked, including LP locks and honeypot tests.",
+      "access_days": null,
+      "needs_subject": "token",
+      "needs_email": true,
+      "credits": 1,
+      "prices": {
+        "USDC": "3.00"
+      }
+    },
+    {
+      "id": "bundle_5",
+      "name": "5 report credits",
+      "description": "Five report credits, any mix of wallet-intelligence and token due-diligence reports, activated by order ID and email.",
+      "access_days": null,
+      "needs_subject": null,
+      "needs_email": true,
+      "credits": 5,
+      "prices": {
+        "USDC": "12.00"
+      }
+    },
+    {
+      "id": "alerts_30d",
+      "name": "30 days of whale alerts",
+      "description": "Thirty days of sampled whale-movement alerts: one email digest per day, sent by the team. A missed digest day is credited as an extra plan day. No auto-renew. A web page for alerts is not built yet.",
+      "access_days": 30,
+      "needs_subject": null,
+      "needs_email": true,
+      "credits": 0,
+      "prices": {
+        "USDC": "9.00"
+      }
+    }
+  ],
+  "delivery_instructions": "Reports are emailed by the team from the email templates, with a reply within 24 hours, as an attachment or a file link. Payment emails give an order ID, a Solana Pay link and the exact amount (no QR code). Alerts are one email digest per day, sent by the team (email only).",
+  "api_base": ""
+}

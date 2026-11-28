@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<title>SolWhale Watch</title>
+<meta name="description" content="On-chain Solana reports, no wallet connect. One-off wallet-intelligence and token due-diligence reports from public Solana data. Not a full indexer. Not financial advice. Checkout is not open yet.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="draft-banner" class="banner">Checkout is not open yet. Do not send funds until checkout opens and your order email shows the receiving address and an exact amount.</div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1 id="product-headline">On-chain Solana reports, no wallet connect</h1>
+    <p class="lead" id="product-summary">SolWhale Watch prepares a one-off wallet-intelligence report or a one-off token due-diligence report from public Solana data. It samples on-chain activity; it is not a full indexer, and it is not financial advice.</p>
+    <p><a class="btn" href="#products">See products</a> <a class="btn ghost" href="#how-to-pay">How to pay</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="what">
+    <h2>What you get</h2>
+    <ul>
+      <li>A one-off wallet intelligence report for one Solana address (5 USDC).</li>
+      <li>A one-off token due-diligence report, from on-chain data only, that lists risk flags from public data — not a safety rating (3 USDC).</li>
+      <li>Five report credits, used for any mix of those reports (12 USDC).</li>
+      <li>30 days of sampled whale-movement alerts (9 USDC), with no auto-renew: one email digest per day, sent by the team. You pay with a plain USDC or SOL transfer on Solana mainnet-beta. You never connect your wallet to us.</li>
+    </ul>
+  </section>
+
+  <section id="products">
+    <h2>Products and prices</h2>
+    <p>Prices below are in USDC. SOL is accepted at the on-chain SOL/USD rate (Raydium SOL/USDC pool reserves) quoted in your order email; that SOL quote is valid for 15 minutes.</p>
+    <p class="notice"><strong>Checkout is not open yet.</strong> The receiving address will be <code class="pay-recipient">AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6</code> (Solana, USDC or SOL). Do not send funds until checkout opens and your order email shows this address and an exact amount.</p>
+
+    <article class="card">
+      <h3>Wallet intelligence report — 5 USDC</h3>
+      <p>A one-off report on a single Solana wallet, built from public RPC data: account type, SOL balance, token holdings, activity over the most recent 100 signatures (60 transactions analysed in detail), top programs, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window (average cost, 1.00 stable peg).</p>
+      <p><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Include the wallet address in your order email.</p>
+    </article>
+
+    <article class="card">
+      <h3>Token due-diligence report — 3 USDC</h3>
+      <p>A one-off report on a single token mint, from on-chain data only. It lists risk flags from public Solana RPC data — mint and freeze authority, selected Token-2022 extensions, holder concentration among the 20 largest accounts, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate.</p>
+      <p><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). Include the mint address in your order email. The report also lists what was not checked, including LP locks and honeypot tests.</p>
+    </article>
+
+    <article class="card">
+      <h3>5 report credits — 12 USDC</h3>
+      <p>Five credits, each used for one wallet-intelligence report or one token due-diligence report, in any mix.</p>
+      <p><strong>What's delivered and how:</strong> after payment is confirmed, the SolWhale Watch team emails you to confirm the credits. You then email the team the wallet or mint for each report, and each report is sent by email.</p>
+    </article>
+
+    <article class="card">
+      <h3>Whale alerts — 9 USDC for 30 days</h3>
+      <p>A 30-day plan for sampled whale-movement alerts. There is no auto-renew. Alerts are a sample, not a complete or real-time feed: the default poll checks the latest 8 finalized blocks. Detection is heuristic (a swap leg or internal move can look like a transfer). Only priced assets (SOL, USDC, USDT, PYUSD) trigger alerts.</p>
+      <p><strong>What's delivered and how:</strong> one email digest per day, sent by the team. A web page for alerts is not built yet. If a digest day is missed, that day is credited as an extra plan day.</p>
+      <p>Include a delivery email in your order email. This plan is not for sale until checkout opens.</p>
+    </article>
+    <div id="tiers" class="cards" hidden></div>
+  </section>
+
+  <section id="sample">
+    <h2>Sample</h2>
+    <p>Sample layout only (no live price figures): a wallet report covers overview, activity, holdings, large movements, counterparties and limited PnL; a token report, from on-chain data only, covers risk flags, mint facts, holders, age and what was not checked.</p>
+    <p class="muted small">This is a format description, not a live excerpt. No live USD figures are reproduced here. Each paid report is written as a Markdown file and a self-contained HTML page (no external assets). Both include this disclaimer: informational analysis of public blockchain data; not financial, investment, legal or tax advice; no profit promised or implied; nothing says a token or wallet is safe; data may be incomplete or wrong; verify independently before acting.</p>
+    <p>Sold reports use on-chain data only. SOL is valued from Raydium SOL/USDC pool reserves, and USDC, USDT and PYUSD are assumed at a $1 peg. Other tokens are left unpriced. Sold reports do not include third-party market marks or listed-liquidity figures.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Wallet intelligence report</h3>
+        <p class="muted small">Title: "Wallet intelligence report" plus a shortened address. Header line: full address, generation time (UTC), and whether the data came from the public Solana RPC or a configured RPC.</p>
+        <ol class="compact">
+          <li><strong>Overview</strong> — account type (plain system wallet, program, program-owned, or not found); SOL balance; count of non-zero token holdings; priced portfolio total for SOL plus any priced tokens (unpriced tokens are excluded).</li>
+          <li><strong>Activity</strong> — signatures seen and how many were analysed; whether that is the complete history or only the most recent window; first and last time in the window; active days; failed transactions; fees paid in the window; top programs used.</li>
+          <li><strong>Top tokens held</strong> — token name, mint, amount, price (or n/a), USD value (or n/a), and share of the priced total. SOL is valued from Raydium SOL/USDC pool reserves, USDC/USDT/PYUSD are assumed at a $1 peg, and other tokens are left unpriced.</li>
+          <li><strong>Large movements in the analysed window</strong> — movements worth at least $1,000, or at least 10 SOL when SOL cannot be priced. Columns: time, direction, asset, amount, USD (or n/a), counterparty, transaction link. Counterparty means the account with the largest opposite-sign balance change, which can be a pool or fee account.</li>
+          <li><strong>Top counterparties</strong> — transaction counts, in/out, SOL moved, and priced USD moved. The report states that an address here is not evidence of a relationship.</li>
+          <li><strong>Flows and PnL (where data allows)</strong> — SOL received, sent and net in the window (the net figure includes swaps, so it is not profit). Realized PnL is computed only for swaps of a single token against USDC, USDT or PYUSD in the window, using average cost and a $1 stable peg. Swaps against SOL, multi-token swaps, airdrops and transfers are not valued and are counted as skipped. Unrealized PnL and full-history PnL are not computed.</li>
+          <li><strong>Data sources and limits</strong> — price-source notes, the signature/transaction window, and a list of what was not checked (identity, other chains, NFTs, staking or DeFi positions, closed token accounts).</li>
+        </ol>
+        <p class="muted small">Default generator window: up to 100 signatures requested and 60 transactions analysed in detail.</p>
+      </div>
+      <div class="card">
+        <h3>Token due-diligence report</h3>
+        <p class="muted small">Sold token reports use on-chain data only (public Solana RPC). Title: "Token due-diligence report" plus the mint (shortened). Header: mint, generation time, and public Solana RPC (or a configured RPC). A notice states that the flags are not a safety rating.</p>
+        <ol class="compact">
+          <li><strong>Risk flags</strong> — level, code and text from on-chain data only. The report never issues a pass/fail safety verdict.</li>
+          <li><strong>Mint facts (on-chain)</strong> — token program, decimals, supply, mint authority, freeze authority, and selected Token-2022 extensions.</li>
+          <li><strong>Holder concentration</strong> — from the 20 largest token accounts only (an RPC limit), plus a table of top owners with type (wallet vs program/PDA).</li>
+          <li><strong>Age</strong> — earliest on-chain activity seen for the mint.</li>
+          <li><strong>Large moves by top holders</strong> — recent transfers of at least 0.1% of supply on the token accounts of the five largest non-program holders (last eight transactions each): time, holder, token change, percent of supply, transaction link.</li>
+          <li><strong>What was NOT checked</strong> — including listed liquidity, pairs, FDV and volume; whether LP tokens are burned or locked; honeypot/sell simulation; metadata mutability; insider or wash-trading clustering; off-chain team, website or audit factors; holders beyond the 20 largest accounts; historical price or liquidity manipulation.</li>
+          <li><strong>Sources</strong> — Solana RPC only, for sold reports. Any extra operator-only source is labelled and is not for sale.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-to-pay">
+    <h2>How to pay</h2>
+    <p><strong>Checkout is not open yet.</strong> When it is, the steps are:</p>
+    <ol>
+      <li>Email <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span class="contact">58av4qa1@mail.grokbot.com</span></a> saying which product you want and, for a report, the wallet or mint address. For credits or alerts, include the email the team should use.</li>
+      <li>The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount in USDC or SOL.</li>
+      <li>Pay using that link, or include the order ID as the memo, sending to <code class="pay-recipient">AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6</code> on Solana mainnet-beta. You never connect your wallet to us.</li>
+      <li>The SolWhale Watch team confirms the payment and delivers the report or alert access as described for that product.</li>
+    </ol>
+    <p>A payment without the link's reference or the order-ID memo cannot be matched automatically. Do not send funds until checkout opens and your order email shows this address and an exact amount.</p>
+
+    <form id="order-form" hidden>
+      <label>Product
+        <select id="f-tier" required></select>
+      </label>
+      <label>Pay with
+        <select id="f-cur">
+          <option value="USDC">USDC</option>
+          <option value="SOL">SOL</option>
+        </select>
+      </label>
+      <label>Wallet or mint (required for a one-off report)
+        <input id="f-subject" type="text" maxlength="64" spellcheck="false" autocomplete="off">
+      </label>
+      <label>Delivery email
+        <input id="f-contact" type="email" maxlength="64" autocomplete="email">
+      </label>
+      <button type="submit" id="f-go" disabled>Checkout is not open yet</button>
+      <p id="f-msg" class="msg" role="status"></p>
+      <div id="pay-box" hidden>
+        <p>Amount: <strong id="pay-amount"></strong></p>
+        <p>Memo / order ID: <code id="pay-memo"></code></p>
+        <p><a id="pay-link" href="#">Open Solana Pay link</a></p>
+        <div id="o-qr" class="qr" hidden role="img" aria-label="Solana Pay QR code"></div>
+      </div>
+    </form>
+  </section>
+
+  <section id="status">
+    <h2>Check order status</h2>
+    <p>Reply to the order email with your order ID.</p>
+    <form id="status-form" hidden>
+      <label>Order ID
+        <input id="s-id" type="text" maxlength="20" placeholder="SWP-XXXXXXXX" spellcheck="false">
+      </label>
+      <button type="submit">Check status</button>
+      <p id="s-msg" class="msg" role="status"></p>
+      <div id="s-out" hidden></div>
+    </form>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details>
+      <summary>How do I pay?</summary>
+      <p>Email <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span class="contact">58av4qa1@mail.grokbot.com</span></a> naming the product and any wallet, mint, or delivery email it needs. The SolWhale Watch team replies within 24 hours with an order ID, a Solana Pay link, and the exact amount. Pay on Solana mainnet-beta with that link, or put the order ID in the memo, to <code class="pay-recipient">AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6</code>. Never connect a wallet.</p>
+    </details>
+    <details>
+      <summary>Which network and token should I use?</summary>
+      <p>Solana mainnet-beta only. Send native SOL, or official native Solana USDC. Do not send USDC from Ethereum or any other chain, and do not use Solana devnet or testnet. A SOL amount is quoted from the on-chain SOL/USD rate and is valid for 15 minutes.</p>
+    </details>
+    <details>
+      <summary>What if I send on the wrong network, or without the memo?</summary>
+      <p>A transfer on the wrong network or of the wrong token will not be credited and usually cannot be recovered. Payments on Solana cannot be reversed. We match payments only by the Solana Pay reference or the order-ID memo, never by amount alone. A payment without that reference or memo cannot be matched automatically.</p>
+    </details>
+    <details>
+      <summary>How is access confirmed?</summary>
+      <p>The SolWhale Watch team confirms a finalized transfer that matches your order's Solana Pay reference or order-ID memo, then emails the report or access details (as an attachment or a file link). To check status, reply to the order email with your order ID.</p>
+    </details>
+    <details>
+      <summary>What data do the reports use?</summary>
+      <p>Public Solana RPC data (accounts, balances, parsed transactions). Sold reports use on-chain data only: an on-chain SOL price and a stablecoin peg. Tokens other than SOL, USDC, USDT and PYUSD are left unpriced.</p>
+    </details>
+    <details>
+      <summary>What do the reports not cover?</summary>
+      <p>They are informational. Token reports are not a safety rating and do not check LP locks, honeypots or team identity. Wallet realized PnL covers only single-token swaps against those stables in the scanned window. Whale alerts sample recent finalized blocks; they are not a full or real-time feed. Nothing here is a complete indexer.</p>
+    </details>
+    <details>
+      <summary>What is the refund and cancellation policy?</summary>
+      <p>There are no cash refunds. Overpayments are credited as extra reports or alert time. If a verified order is not delivered within 24 hours, we deliver it or credit the order. Late payments are reviewed by hand. To request a refund, email the SolWhale Watch team; the request will be reviewed. This does not promise a cash refund.</p>
+    </details>
+    <details>
+      <summary>What if a digest day is missed?</summary>
+      <p>If a digest day is missed, that day is credited as an extra plan day.</p>
+    </details>
+    <details>
+      <summary>Is this financial advice?</summary>
+      <p>No. This is not financial, investment, legal or tax advice. Nothing here promises or implies profit, and nothing says any token or wallet is safe. Data may be incomplete or wrong. Do your own research and verify on-chain before you act.</p>
+    </details>
+  </section>
+
+  <section id="disclaimer">
+    <h2>Disclaimer and contact</h2>
+    <p>This is not financial, investment, legal or tax advice. No profit is promised or implied, and nothing here says any token or wallet is safe. Data may be incomplete or wrong. Do your own research and verify independently before acting.</p>
+    <p>The free open-source scanner and the paid reports sample public Solana data. They are not a full indexer of the network.</p>
+    <p>There are no cash refunds. Overpayments are credited as extra reports or alert time. If a verified order is not delivered within 24 hours, we deliver it or credit the order. Late payments are reviewed by hand. If a digest day is missed, that day is credited as an extra plan day. To request a refund, email the SolWhale Watch team; the request will be reviewed. This does not promise a cash refund.</p>
+    <p>Contact: <a class="contact-link" href="mailto:58av4qa1@mail.grokbot.com"><span id="contact" class="contact">58av4qa1@mail.grokbot.com</span></a></p>
+  </section>
+</main>
+<footer class="wrap muted small">SolWhale Watch · Checkout is not open yet · MIT-licensed payment tooling · QR code library: qrcode-generator (MIT, Kazuhiko Arase)</footer>
+
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
