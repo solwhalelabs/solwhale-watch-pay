@@ -374,7 +374,12 @@
     if (hc) hc.addEventListener("click", function () { setTimeout(openPicker, 350); });
     var h = location.hash;
     if (h.indexOf("#pay=") === 0) {
-      try { $("wp-link").value = decodeURIComponent(h.slice(5)); readLink(false); root.scrollIntoView(); } catch (_) {}
+      try {
+        $("wp-link").value = decodeURIComponent(h.slice(5)); readLink(false);
+        // Opened from an "Open in wallet" link: the page CSS hides this card outside the order panel, so show it here.
+        if (window.getComputedStyle && getComputedStyle(root).display === "none") root.style.display = "block";
+        root.scrollIntoView();
+      } catch (_) {}
     }
     renderState();
     ready = true;
