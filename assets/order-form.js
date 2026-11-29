@@ -155,6 +155,12 @@
 
   function expiry(o, opts) {
     var p = $("oc-expiry"); clearInterval(timer);
+    if (o.currency === "USDC") {
+      // The order service keeps a USDC order payable for 24 hours (ORDER_TTL_SECONDS in the Worker).
+      var hrs = typeof o.expires_at === "number" && typeof o.created_at === "number" ? Math.round((o.expires_at - o.created_at) / 3600) : 24;
+      p.textContent = "Pay within " + (hrs > 0 ? hrs : 24) + " hours. The amount stays the same until then.";
+      p.hidden = false; return;
+    }
     if (o.currency !== "SOL" || !o.quote) { p.hidden = true; return; }
     p.hidden = false;
     function tick() {
