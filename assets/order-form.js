@@ -52,6 +52,14 @@
     if (r && r.body && typeof r.body.message === "string" && r.body.message.length < 300) return r.body.message;
     return "Could not reach the order service. Nothing was charged. Please try again.";
   }
+  // One random ID per page load, sent with every order request from this page. A retry or a second
+  // click sends the same ID, so the order service can recognise the repeat (it ignores unknown fields today).
+  var CLIENT_NONCE = (function () {
+    var b = new Uint8Array(16);
+    try { (window.crypto || window.msCrypto).getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+    var h = ""; for (var j = 0; j < 16; j++) h += (b[j] < 16 ? "0" : "") + b[j].toString(16);
+    return h;
+  })();
   function turnstileToken(form) {
     var i = form.querySelector('input[name="cf-turnstile-response"]');
     return i ? i.value : undefined;
@@ -236,7 +244,7 @@
   });
 
   window.SWLOrder = Object.freeze({ checkout: checkout, post: post, fail: fail, el: el, isPubkey: isPubkey,
-    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken, checkEvmResponse: checkEvmResponse, priceAtomic: priceAtomic });
+    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken, clientNonce: CLIENT_NONCE, checkEvmResponse: checkEvmResponse, priceAtomic: priceAtomic });
 
   // ---------------- Watch order form ----------------
   if (mount.getAttribute("data-mode") !== "watch") return;
@@ -383,8 +391,10 @@
     form.addEventListener("change", sync); sync();
 
     function setErr(input, t) { var e = $(input.id + "-err"); e.textContent = t || ""; input.setAttribute("aria-invalid", t ? "true" : "false"); }
+    var locked = false;   // set once Step 2 (the payment details) is showing: one order per page load
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      if (locked || btn.disabled) return;
       var t = tier(), ok = true;
       setErr(target, ""); setErr(email, ""); msg(m, "");
       if (!t) { msg(m, "Choose a product.", "err"); return; }
@@ -398,7 +408,7 @@
       if (payer) setErr(payer, "");
       btn.disabled = true; msg(m, "Creating your order…");
       var req = { product: t.id, currency: c, target: t.needs_subject ? tv : null, email: ev2,
-        website: hp.value, turnstile_token: turnstileToken(form) };
+        website: hp.value, turnstile_token: turnstileToken(form), client_nonce: CLIENT_NONCE };
       if (chain === "base") { req.chain = "base"; if (pv) req.payer = pv; }
       post("/order", req)
         .then(function (r) {
@@ -407,9 +417,10 @@
           if (chain === "base") { checkEvmResponse(r.body, priceAtomic(t.prices.USDC), pv); renderEvm(r.body, { terms: t.refund_terms, where: mount }); }
           else checkout(r.body, { terms: t.refund_terms, where: mount });
           form.classList.add("oc-form-done");
+          locked = true;    // keep the button disabled: a second click must not create a second order
+          Array.prototype.forEach.call(form.elements, function (x) { x.disabled = true; });
         })
-        .catch(function (r) { msg(m, fail(r), "err"); })
-        .then(function () { btn.disabled = false; });
+        .catch(function (r) { btn.disabled = false; msg(m, fail(r), "err"); });   // re-enable only after an error
     });
   }
   fetch("config.json", { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (cfg) {
