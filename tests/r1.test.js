@@ -11,12 +11,12 @@ test("pages say SolWhale reports, never SolWhale Watch report(s)", () => {
     assert.ok(!/SolWhale Watch report/.test(html), f);
     assert.ok(!/Three ways to use SolWhale Watch/.test(html), f);
     assert.ok(html.includes("<!-- swl:header:start -->") && html.includes("nav-group"), f + " has the grouped header");
-    assert.ok(!/>Guides</.test(html), f + " has no Guides link");
+    assert.ok(html.includes('href="/guides/">Guides<'), f + " links Guides (r4 CONTENT-AUDIT P1-10: under Resources)");
   }
   const idx = read("index.html");
   assert.ok(idx.includes('<span class="kicker">SolWhale reports</span>'));
   assert.ok(idx.includes(">Get a SolWhale report</h1>"));
-  assert.ok(idx.includes("<h2>Three ways to order</h2>"));
+  assert.ok(idx.includes("<h2>Choose a report</h2>"));   // CONTENT-AUDIT P1-4
   assert.strictEqual(JSON.parse(read("config.json")).product.headline, "Get a SolWhale report");
 });
 

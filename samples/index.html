@@ -43,8 +43,8 @@
         <li class="nav-group">
           <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-products" id="nav-products-btn">Products</button>
           <ul class="nav-panel" id="nav-products" aria-labelledby="nav-products-btn">
-            <li><a class="nav-link" href="/reports/">SolWhale Token Report</a></li>
-            <li><a class="nav-link" href="/reports/">Wallet report</a></li>
+            <li><a class="nav-link" href="/reports/#token">Token report</a></li>
+            <li><a class="nav-link" href="/reports/#wallet">Wallet report</a></li>
             <li><a class="nav-link" href="/contract-check/">Contract Check</a></li>
             <li><a class="nav-link" href="/services/">Prices</a></li>
           </ul>
@@ -56,30 +56,30 @@
             <li><a class="nav-link" href="/sol-token-check/">Token Check</a></li>
             <li><a class="nav-link" href="/terminal/">SolWhale Terminal</a></li>
             <li><a class="nav-link" href="/post-checker/">Crypto post checker</a></li>
-            <li><a class="nav-link" href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
-            <li><a class="nav-link" href="/contract-check/registry/">Contract Check registry</a></li>
             <li><a class="nav-link" href="/tools/">All tools</a></li>
+            <li><a class="nav-link" href="/request/">Request a tool</a></li>
           </ul>
         </li>
         <li class="nav-group">
-          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-learn" id="nav-learn-btn">Learn</button>
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-learn" id="nav-learn-btn">Resources</button>
           <ul class="nav-panel" id="nav-learn" aria-labelledby="nav-learn-btn">
-            <li><a class="nav-link" href="/learn/">Learn hub</a></li>
+            <li><a class="nav-link" href="/learn/">Learn</a></li>
+            <li><a class="nav-link" href="/guides/">Guides</a></li>
             <li><a class="nav-link" href="/ecosystem/">Solana ecosystem</a></li>
             <li><a class="nav-link" href="/sources/">Data sources</a></li>
             <li><a class="nav-link" href="/solwhale-watch-pay/samples/">Sample reports</a></li>
             <li><a class="nav-link" href="/contract-check/sample-report/">Sample contract review</a></li>
+            <li><a class="nav-link" href="/contract-check/registry/">Contract Check registry</a></li>
           </ul>
         </li>
         <li class="nav-group">
           <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-company" id="nav-company-btn">Company</button>
           <ul class="nav-panel" id="nav-company" aria-labelledby="nav-company-btn">
             <li><a class="nav-link" href="/about/">About</a></li>
+            <li><a class="nav-link" href="/work/">Our work</a></li>
             <li><a class="nav-link" href="/how-we-built-it/">How we built it</a></li>
             <li><a class="nav-link" href="/roadmap/">Roadmap</a></li>
             <li><a class="nav-link" href="/contact/">Contact</a></li>
-            <!-- Security Reviews stays hidden until there is a real finding. To show it, delete the word "hidden" on the next line. -->
-            <li hidden><a class="nav-link" href="/security-reviews/">Security Reviews</a></li>
           </ul>
         </li>
       </ul>
@@ -118,7 +118,7 @@
         </div></article>
         <article class="card"><div class="card-body">
           <h3>Orca Fee Treasury wallet report</h3>
-          <p>Orca Fee Treasury <code>DWo8SNtdBDuebAEeVDf7cWBQ6DUvoDbS7K4QTrQvYS1S</code>, published by Orca at <a href="https://docs.orca.so/governance/treasury">Orca docs</a> as “Orca Fee Treasury address (held as various tokens).”</p>
+          <p>Orca Fee Treasury <code>DWo8SNtdBDuebAEeVDf7cWBQ6DUvoDbS7K4QTrQvYS1S</code>, published by Orca at <a href="https://docs.orca.so/governance/treasury">Orca docs</a> as “Orca Fee Treasury address (held as various tokens).” Activity 15 Dec 2025 to 24 Sep 2026, the wallet&rsquo;s latest transaction; balances as of 28 Nov 2026.</p>
           <a class="card-link" href="wallet-DWo8SNtd.html">Open the Orca Fee Treasury report<span aria-hidden="true"> &rarr;</span></a>
         </div></article>
         <article class="card"><div class="card-body">
@@ -139,7 +139,7 @@
       </div>
       <div class="grid grid-3">
         <article class="card"><div class="card-body">
-          <h3>Wallet intelligence report</h3>
+          <h3>Wallet report</h3>
           <ol class="compact">
             <li><strong>Overview:</strong> account type, SOL balance and the number of tokens held.</li>
             <li><strong>Activity:</strong> how active the wallet has been lately, fees paid and the apps it uses most.</li>
@@ -151,7 +151,7 @@
           </ol>
         </div></article>
         <article class="card"><div class="card-body">
-          <h3>SolWhale Token Report</h3>
+          <h3>Token report</h3>
           <ol class="compact">
             <li><strong>Flags:</strong> plain notes on anything worth a closer look.</li>
             <li><strong>Mint facts:</strong> supply, decimals, and who can still mint or freeze the token.</li>
@@ -165,7 +165,7 @@
           <h3>Whale alerts, 30 days</h3>
           <ol class="compact">
             <li><strong>One email a day</strong> for 30 days, no auto-renew.</li>
-            <li><strong>Large moves</strong> of SOL, USDC, USDT and PYUSD from a sample of recent Solana blocks.</li>
+            <li><strong>Large SOL, USDC, USDT and PYUSD moves</strong> found in a daily scan of recent Solana blocks. (A scan covers a window of blocks, not every block of the day.)</li>
             <li><strong>Each move</strong> with its size, the accounts involved and a transaction link.</li>
             <li><strong>Missed day:</strong> credited as an extra plan day.</li>
           </ol>
@@ -180,13 +180,13 @@
       <div class="section-head">
         <span class="kicker">Limits</span>
         <h2 id="limits-title">Known limits of these samples</h2>
-        <p>These limits are part of the samples as published. They have not been edited.</p>
+        <p>Every report lists its limits. These are the limits stated in the samples above.</p>
       </div>
       <ul class="limits">
         <li><strong>Token age was not determined</strong> for RAY (the mint has more than 3,000 transactions, so the creation date was not reached from chain data).</li>
         <li><strong>Section 6 of the RAY report only scanned the last 8 transactions</strong> on the token accounts of the five largest non-program holders; older activity was not scanned. One transfer of 0.52% of supply on 25 Feb 2024 is listed.</li>
         <li><strong>Concentration and whale flags describe token-account ownership only.</strong> Flags such as <code>CONCENTRATION_HIGH</code> and <code>WHALE_TOP1</code> are about the largest token accounts, not about Raydium as a project. Large addresses labelled “wallet” can be the project’s own treasury, vesting, exchange or custody wallets. This is not a claim about Raydium or that RAY is risky.</li>
-        <li><strong>Treasury activity window ends 24 Sep 2026.</strong> Only the latest 100 signatures were analysed, so movements cover 15 Dec 2025 to 24 Sep 2026, while balances are as of 28 Nov 2026.</li>
+        <li><strong>The treasury&rsquo;s activity ends on 24 Sep 2026</strong> because that is the wallet&rsquo;s most recent transaction (checked again on 30 Nov 2026). The report covers its latest 100 transactions, 15 Dec 2025 to 24 Sep 2026. Balances are as of 28 Nov 2026.</li>
         <li><strong>10 unpriced tokens are listed after USDC</strong> in the treasury report. They are unconfirmed and probably spam airdrops.</li>
       </ul>
       <p class="actions"><a class="btn btn-primary" href="/solwhale-watch-pay/#how-to-pay">Order a report</a> <a class="btn btn-secondary" href="/reports/">About the reports</a></p>
@@ -203,8 +203,8 @@
     <div class="footer-col">
       <h2>Products</h2>
       <ul>
-        <li><a href="/reports/">SolWhale Token Report</a></li>
-        <li><a href="/reports/">Wallet report</a></li>
+        <li><a href="/reports/#token">Token report</a></li>
+        <li><a href="/reports/#wallet">Wallet report</a></li>
         <li><a href="/contract-check/">Contract Check</a></li>
         <li><a href="/services/">Prices</a></li>
       </ul>
@@ -214,31 +214,35 @@
       <ul>
         <li><a href="/dust-sweeper/">Dust Sweeper</a></li>
         <li><a href="/sol-token-check/">Token Check</a></li>
-        <li><a href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
-        <li><a href="/contract-check/registry/">Contract Check registry</a></li>
-        <li><a href="/post-checker/">Crypto post checker</a></li>
         <li><a href="/terminal/">SolWhale Terminal</a></li>
+        <li><a href="/post-checker/">Crypto post checker</a></li>
+        <li><a href="/tools/">All tools</a></li>
+        <li><a href="/request/">Request a tool</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h2>Resources</h2>
       <ul>
         <li><a href="/learn/">Learn</a></li>
+        <li><a href="/guides/">Guides</a></li>
         <li><a href="/ecosystem/">Solana ecosystem</a></li>
         <li><a href="/sources/">Data sources</a></li>
         <li><a href="/solwhale-watch-pay/samples/">Sample reports</a></li>
         <li><a href="/contract-check/sample-report/">Sample contract review</a></li>
+        <li><a href="/contract-check/registry/">Contract Check registry</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h2>Company</h2>
       <ul>
         <li><a href="/about/">About</a></li>
+        <li><a href="/work/">Our work</a></li>
+        <li><a href="/tip/">Tip jar</a></li>
         <li><a href="/how-we-built-it/">How we built it</a></li>
         <li><a href="/roadmap/">Roadmap</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
-      <p class="footer-note">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
+      <p class="footer-note">Support: <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
     </div>
     <div class="footer-col">
       <h2>Legal</h2>
@@ -255,11 +259,11 @@
         <li><a href="https://www.reddit.com/user/SolWhaleLabs/" rel="noopener noreferrer">Reddit: u/SolWhaleLabs</a></li>
         <li><a href="https://github.com/solwhalelabs" rel="noopener noreferrer">GitHub</a></li>
       </ul>
-      <p class="footer-note">Email: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>
+      <p class="footer-note">General: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>
     </div>
   </div>
   <div class="wrap footer-bottom">
-    <p>Solana on-chain data, read via Solana RPC.<br>&copy; 2026 SolWhale Labs. Not financial advice.</p>
+    <p>Open-source Solana tools and reports.<br>&copy; 2026 SolWhale Labs. Not financial advice.</p>
   </div>
   <div class="footer-art" aria-hidden="true"></div>
 </footer>

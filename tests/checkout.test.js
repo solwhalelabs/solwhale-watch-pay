@@ -51,8 +51,9 @@ t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
   let html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   // audit-10 P1-2: the shared site footer carries hello@ in its Follow column; the page itself names support@ only.
   const foot0 = html.slice(html.indexOf('<footer class="site-footer"'));
-  assert.ok(foot0.includes('<p class="footer-note">Email: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>'), "footer email line");
-  html = html.replace('<p class="footer-note">Email: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>', "");
+  // r4 CONTENT-AUDIT: footer labels are "Support:" and "General:".
+  assert.ok(foot0.includes('<p class="footer-note">General: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>'), "footer email line");
+  html = html.replace('<p class="footer-note">General: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>', "");
   for (const bad of [/email your order/i, /order email/i, /email to order/i, /reply to the order/i, /hello@solwhalelabs\.com/, /<form id="order-form"/])
     assert.ok(!bad.test(html), String(bad));
   const mails = html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) || [];
@@ -62,7 +63,7 @@ t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
   for (const l of lines) {
     const inLd = l.includes("application/ld+json") || l.includes('"email":"support@solwhalelabs.com"');
     const inRefund = l.replace(/<[^>]+>/g, "").includes("Refund requests are reviewed case by case at support@solwhalelabs.com");   // the approved refund line (tags removed: the address is a mailto link)
-    assert.ok(inLd || inRefund || l.includes("Questions?"), "support@ only in a 'Questions?' line, the approved refund line or JSON-LD: " + l.slice(0, 120));
+    assert.ok(inLd || inRefund || l.includes("Questions?") || l.includes('<p class="footer-note">Support: '), "support@ only in a 'Questions?' line, the approved refund line or JSON-LD: " + l.slice(0, 120));
   }
   assert.ok(!/\bpublic\b/i.test(html.replace(/public_api/g, "")), "no 'public' wording");
   assert.ok(!/Token Safety/i.test(html));
@@ -84,7 +85,9 @@ t("checkout offers USDC only; no selectable SOL option", () => {
   assert.ok(!form.includes('["USDC", "SOL"]'));
   assert.ok(!/r\.value = c.*SOL|value: "SOL"|value="SOL"/.test(form));
   assert.ok(form.includes('var c = "USDC"'));
-  assert.ok(form.includes("SOL checkout is not available right now"));
+  // r4 CONTENT-AUDIT P1-17 (copy only): the USDC-only line no longer mentions SOL.
+  assert.ok(!form.includes("SOL checkout is not available"));
+  assert.ok(form.includes('"Pay in USDC on Solana."'));
 });
 
 t("static HTML keeps the form fields and IDs the order JS uses", () => {

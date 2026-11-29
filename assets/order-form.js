@@ -126,17 +126,17 @@
       '<dt>Order ID</dt><dd><code id="oc-id"></code></dd>' +
       '<dt>Product</dt><dd id="oc-product"></dd>' +
       '<dt>Amount</dt><dd><strong id="oc-amount" class="oc-amount"></strong> <span id="oc-quote" class="muted small"></span></dd>' +
-      '<dt>To (Sales address)</dt><dd><code id="oc-to" class="oc-break"></code></dd>' +
+      '<dt>To (SolWhale Labs)</dt><dd><code id="oc-to" class="oc-break"></code></dd>' +
       '</dl>' +
       '<p id="oc-expiry" class="notice small" hidden></p>' +
       '<p id="oc-sp-note" class="muted small"></p>' +
       '<div id="oc-mobile-pay" class="oc-mobile-pay" hidden><p><a id="oc-mlink" class="btn btn-primary btn-big" rel="noopener">Pay with wallet</a></p>' +
-      '<p class="muted small">Opens your Solana wallet app with this payment filled in. Check the amount and the Sales address there, then approve.</p></div>' +
+      '<p class="muted small">Opens your Solana wallet app with this payment filled in. Check the amount and the SolWhale Labs address there, then approve.</p></div>' +
       '<div id="oc-wallet-slot"></div>' +
       '<details id="oc-fallback" class="oc-fallback"><summary>Pay from a phone or another wallet (QR code)</summary>' +
       '<div class="oc-fallback-body"><div id="oc-qr" class="qr oc-qr" role="img" aria-label="Solana Pay QR code for this order"></div>' +
       '<p><a id="oc-link" class="btn btn-secondary" rel="noopener">Open in wallet app</a></p>' +
-      '<p class="muted small">Scan with a Solana wallet app. It pays the exact amount to the Sales address with your order ID as the memo. Do not change the amount.</p>' +
+      '<p class="muted small">Scan with a Solana wallet app. It pays the exact amount to SolWhale Labs with your order ID as the memo. Do not change the amount.</p>' +
       '<p class="muted small">Reference: <code id="oc-ref" class="oc-break"></code></p>' +
       '<form id="oc-txform" class="oc-txform" novalidate><label for="oc-tx">Paid with the QR code? Paste the transaction ID so we can find it faster (optional)</label>' +
       '<div class="oc-row"><input id="oc-tx" type="text" spellcheck="false" autocomplete="off" maxlength="100" placeholder="Transaction ID">' +
@@ -264,7 +264,7 @@
     txt($("oc-to"), o.recipient);
     txt($("oc-ref"), o.reference);
     showQR(o);
-    txt($("oc-sp-note"), "Pays with Solana Pay: a plain " + o.currency + " transfer to our Sales address. No approvals.");
+    txt($("oc-sp-note"), "Pays with Solana Pay: a plain " + o.currency + " transfer to SolWhale Labs. No approvals.");
     // Phones: one tap opens the wallet app with the Solana Pay link (primary), then the connected-wallet button.
     // Desktop: the QR code is primary (scan with a phone wallet), the connected-wallet button comes second.
     var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
@@ -346,7 +346,7 @@
     function row(k, v, code) { dl.appendChild(el("dt", null, k)); var dd = el("dd"); dd.appendChild(code ? txt(el("code", "oc-break"), v) : txt(el("strong", "oc-amount"), v)); dl.appendChild(dd); return dd; }
     row("Order ID", o.order_id, true); row("Product", o.product && o.product.name);
     row("Amount", o.amount + " USDC"); row("Network", "Base (chain ID " + BASE_CHAIN_ID + ")");
-    var to = row("To (Sales address)", o.recipient, true), tok = row("USDC contract", o.token, true);
+    var to = row("To (SolWhale Labs)", o.recipient, true), tok = row("USDC contract", o.token, true);
     b.appendChild(dl);
     var btns = el("p");
     function copyBtn(label, value) {
@@ -442,7 +442,7 @@
     var hid = el("input"); hid.type = "hidden"; hid.name = "currency"; hid.value = "USDC";
     cur.appendChild(hid);
     body.appendChild(cur);
-    body.appendChild(el("p", "muted small", "Pay in USDC on Solana. SOL checkout is not available right now."));
+    body.appendChild(el("p", "muted small", "Pay in USDC on Solana."));
 
     var hp = el("input"); hp.type = "text"; hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off";
     var hpw = el("div", "oc-hp"); hpw.setAttribute("aria-hidden", "true"); hpw.appendChild(hp); body.appendChild(hpw);

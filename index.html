@@ -43,8 +43,8 @@
         <li class="nav-group">
           <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-products" id="nav-products-btn">Products</button>
           <ul class="nav-panel" id="nav-products" aria-labelledby="nav-products-btn">
-            <li><a class="nav-link" href="/reports/">SolWhale Token Report</a></li>
-            <li><a class="nav-link" href="/reports/">Wallet report</a></li>
+            <li><a class="nav-link" href="/reports/#token">Token report</a></li>
+            <li><a class="nav-link" href="/reports/#wallet">Wallet report</a></li>
             <li><a class="nav-link" href="/contract-check/">Contract Check</a></li>
             <li><a class="nav-link" href="/services/">Prices</a></li>
           </ul>
@@ -56,30 +56,30 @@
             <li><a class="nav-link" href="/sol-token-check/">Token Check</a></li>
             <li><a class="nav-link" href="/terminal/">SolWhale Terminal</a></li>
             <li><a class="nav-link" href="/post-checker/">Crypto post checker</a></li>
-            <li><a class="nav-link" href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
-            <li><a class="nav-link" href="/contract-check/registry/">Contract Check registry</a></li>
             <li><a class="nav-link" href="/tools/">All tools</a></li>
+            <li><a class="nav-link" href="/request/">Request a tool</a></li>
           </ul>
         </li>
         <li class="nav-group">
-          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-learn" id="nav-learn-btn">Learn</button>
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-learn" id="nav-learn-btn">Resources</button>
           <ul class="nav-panel" id="nav-learn" aria-labelledby="nav-learn-btn">
-            <li><a class="nav-link" href="/learn/">Learn hub</a></li>
+            <li><a class="nav-link" href="/learn/">Learn</a></li>
+            <li><a class="nav-link" href="/guides/">Guides</a></li>
             <li><a class="nav-link" href="/ecosystem/">Solana ecosystem</a></li>
             <li><a class="nav-link" href="/sources/">Data sources</a></li>
             <li><a class="nav-link" href="/solwhale-watch-pay/samples/">Sample reports</a></li>
             <li><a class="nav-link" href="/contract-check/sample-report/">Sample contract review</a></li>
+            <li><a class="nav-link" href="/contract-check/registry/">Contract Check registry</a></li>
           </ul>
         </li>
         <li class="nav-group">
           <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-company" id="nav-company-btn">Company</button>
           <ul class="nav-panel" id="nav-company" aria-labelledby="nav-company-btn">
             <li><a class="nav-link" href="/about/">About</a></li>
+            <li><a class="nav-link" href="/work/">Our work</a></li>
             <li><a class="nav-link" href="/how-we-built-it/">How we built it</a></li>
             <li><a class="nav-link" href="/roadmap/">Roadmap</a></li>
             <li><a class="nav-link" href="/contact/">Contact</a></li>
-            <!-- Security Reviews stays hidden until there is a real finding. To show it, delete the word "hidden" on the next line. -->
-            <li hidden><a class="nav-link" href="/security-reviews/">Security Reviews</a></li>
           </ul>
         </li>
       </ul>
@@ -107,20 +107,20 @@
     <div class="wrap">
       <div class="section-head">
         <span class="kicker">Products and prices</span>
-        <h2>Three ways to order</h2>
+        <h2>Choose a report</h2>
         <p>Fixed prices in USDC. Your report arrives by email, ready to read on your phone.</p>
       </div>
       <div class="grid grid-3 product-grid order-cards">
         <article class="card product">
           <div class="card-body">
-            <div class="product-head"><h3>Wallet intelligence report</h3><p class="amount">5<small>USDC</small></p></div>
+            <div class="product-head"><h3>Wallet report</h3><p class="amount">5<small>USDC</small></p></div>
             <p>One wallet in plain English: balances, recent activity, large moves and who it deals with. Usually within 10 minutes.</p>
           </div>
         </article>
         <article class="card product">
           <div class="card-body">
-            <div class="product-head"><h3>SolWhale Token Report</h3><p class="amount">3<small>USDC</small></p></div>
-            <p>One token: who can mint or freeze it, its top holders, its age and their recent big moves. Within about 12 hours.</p>
+            <div class="product-head"><h3>Token report</h3><p class="amount">3<small>USDC</small></p></div>
+            <p>One token: who can mint or freeze it, its top holders, its age and their recent big moves. Usually within 12 hours.</p>
           </div>
         </article>
         <article class="card product">
@@ -154,23 +154,23 @@
           <div class="wp-head">
             <div>
               <span class="kicker">Pay with a connected wallet</span>
-              <h3>Pay from a Solana wallet that supports Wallet Standard</h3>
+              <h3>Pay with Phantom, Solflare, Backpack or another Solana wallet</h3>
               <p class="wp-promise"><strong>Connect only to pay.</strong> We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
             </div>
           </div>
           <ol class="wp-steps">
             <li>
-              <label for="wp-link">Have a SolWhale payment link? Paste it here (it starts with <code>solana:</code>)</label>
+              <label for="wp-link">Paying from another device? Paste your payment link here.</label>
               <textarea id="wp-link" rows="2" spellcheck="false" autocomplete="off" placeholder="solana:EswD7F…?amount=…&amp;reference=…&amp;memo=SWP-…"></textarea>
               <div id="wp-order" class="wp-order" hidden>
                 <dl>
                   <dt>Order ID</dt><dd><code id="wp-o-id"></code></dd>
                   <dt>Amount</dt><dd><strong id="wp-o-amount"></strong></dd>
                   <dt>Product</dt><dd id="wp-o-tier"></dd>
-                  <dt>To (Sales address)</dt><dd><code id="wp-o-to"></code></dd>
+                  <dt>To (SolWhale Labs)</dt><dd><code id="wp-o-to"></code></dd>
                   <dt>Reference</dt><dd><code id="wp-o-ref"></code></dd>
                 </dl>
-                <p id="wp-o-solnote" class="muted small" hidden>A SOL amount is valid for 15 minutes. If it is older, start a new order or pay the USDC price instead.</p>
+                <p id="wp-o-solnote" class="muted small" hidden></p>
               </div>
             </li>
             <li>
@@ -183,7 +183,7 @@
                 <span id="wp-pay-amount" class="wp-amount-big" aria-live="polite" hidden></span>
               </div>
               <p id="wp-pay-tier" class="wp-tier" hidden></p>
-              <p class="muted small">Your wallet shows one transfer of the exact order amount to the Sales address, with the order ID as a memo. Nothing is sent until you approve it there.</p>
+              <p class="muted small">Your wallet shows one transfer of the exact order amount to SolWhale Labs, with the order ID as a memo. Nothing is sent until you approve it there.</p>
             </li>
           </ol>
           <p id="wp-msg" class="msg" role="status" aria-live="polite"></p>
@@ -196,7 +196,7 @@
         <div class="wp-picker-head"><h3 id="wp-picker-title">Choose a Solana wallet</h3><button type="button" class="wp-x" id="wp-close" aria-label="Close">&times;</button></div>
         <p class="muted small">Connect only to pay. We never ask for approvals or your recovery phrase.</p>
         <ul id="wp-wallets" class="wp-wallets" role="list"></ul>
-        <p id="wp-none" class="muted small" hidden>No Solana wallet was found in this browser. Install a Solana wallet that supports Wallet Standard, or use the manual pay steps on this page.</p>
+        <p id="wp-none" class="muted small" hidden>No Solana wallet was found in this browser. Install a Solana wallet such as Phantom, Solflare or Backpack, or use the manual pay steps on this page.</p>
       </dialog>
 
     </div>
@@ -242,11 +242,11 @@
     </details>
     <details>
       <summary>What does a report leave out?</summary>
-      <p>Token reports don't check liquidity locks, sell tests or who the team is. Wallet reports cover the most recent 100 transactions, not the full history. Whale alerts come from a sample of recent blocks. See the <a href="/solwhale-watch-pay/samples/#contents">full contents of each report</a> and the <a href="/terms/">terms</a>.</p>
+      <p>Token reports don't check liquidity locks, sell tests or who the team is. Wallet reports cover the most recent 100 transactions, not the full history. Whale alerts scan a window of recent Solana blocks each day, not every block. See the <a href="/solwhale-watch-pay/samples/#contents">full contents of each report</a> and the <a href="/terms/">terms</a>.</p>
     </details>
     <details>
       <summary>What is the refund and cancellation policy?</summary>
-      <p>If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>, and late payments are handled by hand. A missed whale-alert digest day is credited as an extra plan day. Read the full <a href="/refunds/">refund policy</a>.</p>
+      <p>If your report isn't delivered within 24 hours of your payment confirming, we deliver it or credit you with an extra report of your choice. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a>. Paid after your order expired? Send us the transaction ID and we will match it. A missed whale-alert digest day is credited as an extra plan day. Read the full <a href="/refunds/">refund policy</a>.</p>
     </details>
     </div>
   </section>
@@ -261,8 +261,8 @@
     <div class="footer-col">
       <h2>Products</h2>
       <ul>
-        <li><a href="/reports/">SolWhale Token Report</a></li>
-        <li><a href="/reports/">Wallet report</a></li>
+        <li><a href="/reports/#token">Token report</a></li>
+        <li><a href="/reports/#wallet">Wallet report</a></li>
         <li><a href="/contract-check/">Contract Check</a></li>
         <li><a href="/services/">Prices</a></li>
       </ul>
@@ -272,31 +272,35 @@
       <ul>
         <li><a href="/dust-sweeper/">Dust Sweeper</a></li>
         <li><a href="/sol-token-check/">Token Check</a></li>
-        <li><a href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
-        <li><a href="/contract-check/registry/">Contract Check registry</a></li>
-        <li><a href="/post-checker/">Crypto post checker</a></li>
         <li><a href="/terminal/">SolWhale Terminal</a></li>
+        <li><a href="/post-checker/">Crypto post checker</a></li>
+        <li><a href="/tools/">All tools</a></li>
+        <li><a href="/request/">Request a tool</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h2>Resources</h2>
       <ul>
         <li><a href="/learn/">Learn</a></li>
+        <li><a href="/guides/">Guides</a></li>
         <li><a href="/ecosystem/">Solana ecosystem</a></li>
         <li><a href="/sources/">Data sources</a></li>
         <li><a href="/solwhale-watch-pay/samples/">Sample reports</a></li>
         <li><a href="/contract-check/sample-report/">Sample contract review</a></li>
+        <li><a href="/contract-check/registry/">Contract Check registry</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h2>Company</h2>
       <ul>
         <li><a href="/about/">About</a></li>
+        <li><a href="/work/">Our work</a></li>
+        <li><a href="/tip/">Tip jar</a></li>
         <li><a href="/how-we-built-it/">How we built it</a></li>
         <li><a href="/roadmap/">Roadmap</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
-      <p class="footer-note">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
+      <p class="footer-note">Support: <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
     </div>
     <div class="footer-col">
       <h2>Legal</h2>
@@ -313,11 +317,11 @@
         <li><a href="https://www.reddit.com/user/SolWhaleLabs/" rel="noopener noreferrer">Reddit: u/SolWhaleLabs</a></li>
         <li><a href="https://github.com/solwhalelabs" rel="noopener noreferrer">GitHub</a></li>
       </ul>
-      <p class="footer-note">Email: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>
+      <p class="footer-note">General: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>
     </div>
   </div>
   <div class="wrap footer-bottom">
-    <p>Solana on-chain data, read via Solana RPC.<br>&copy; 2026 SolWhale Labs. Not financial advice.</p>
+    <p>Open-source Solana tools and reports.<br>&copy; 2026 SolWhale Labs. Not financial advice.</p>
   </div>
   <div class="footer-art" aria-hidden="true"></div>
 </footer>

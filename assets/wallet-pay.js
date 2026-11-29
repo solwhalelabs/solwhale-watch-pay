@@ -87,7 +87,7 @@
     if (ph && ph.isPhantom && !has("phantom")) out.push({ kind: "phantom-legacy", name: "Phantom", icon: null, w: ph });
     var sf = window.solflare;
     if (sf && sf.isSolflare && !has("solflare")) out.push({ kind: "unsupported", name: "Solflare", icon: null, w: null,
-      note: "This wallet version does not offer Wallet Standard. Update it, or use the manual steps." });
+      note: "This wallet version can't connect here. Update it, or use the manual steps." });
     return out;
   }
   function allWallets() { return wallets.concat(legacyEntries()); }
