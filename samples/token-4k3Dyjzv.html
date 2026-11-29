@@ -6,20 +6,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'self'; frame-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Token due-diligence report: RAY | SolWhale Labs</title>
-<meta name="description" content="A sample SolWhale Watch token report on the official RAY mint, built from on-chain data. A demonstration, not a paid report.">
+<meta name="description" content="A sample SolWhale token report on the official RAY mint, built from on-chain data. A demonstration, not a paid report.">
 <link rel="canonical" href="https://solwhalelabs.com/solwhale-watch-pay/samples/token-4k3Dyjzv.html">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="SolWhale Labs">
 <meta property="og:title" content="Token due-diligence report: RAY | SolWhale Labs">
-<meta property="og:description" content="A sample SolWhale Watch token report on the official RAY mint, built from on-chain data. A demonstration, not a paid report.">
+<meta property="og:description" content="A sample SolWhale token report on the official RAY mint, built from on-chain data. A demonstration, not a paid report.">
 <meta property="og:url" content="https://solwhalelabs.com/solwhale-watch-pay/samples/token-4k3Dyjzv.html">
 <meta property="og:image" content="https://solwhalelabs.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Token due-diligence report: RAY | SolWhale Labs">
-<meta name="twitter:description" content="A sample SolWhale Watch token report on the official RAY mint, built from on-chain data. A demonstration, not a paid report.">
+<meta name="twitter:description" content="A sample SolWhale token report on the official RAY mint, built from on-chain data. A demonstration, not a paid report.">
 <meta name="twitter:image" content="https://solwhalelabs.com/og.png">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
@@ -35,15 +35,49 @@
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-logo-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-logo-h)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
-      <ul>
-        <li><a class="nav-link" href="/tools/">Tools</a></li>
-        <li><a class="nav-link" href="/reports/">Reports</a></li>
-        <li><a class="nav-link" href="/contract-check/">Contract Check</a></li>
-        <!-- Security Reviews stays hidden until there is a real finding. To show it, delete the word "hidden" on the next line. -->
-        <li hidden><a class="nav-link" href="/security-reviews/">Security Reviews</a></li>
-        <!-- "Learn" (/learn/) replaces Guides here once the Learn hub is live. -->
-        <li><a class="nav-link" href="/guides/">Guides</a></li>
-        <li><a class="nav-link" href="/about/">About</a></li>
+      <ul class="nav-groups">
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-products" id="nav-products-btn">Products</button>
+          <ul class="nav-panel" id="nav-products" aria-labelledby="nav-products-btn">
+            <li><a class="nav-link" href="/reports/">SolWhale Token Report</a></li>
+            <li><a class="nav-link" href="/reports/">Wallet report</a></li>
+            <li><a class="nav-link" href="/contract-check/">Contract Check</a></li>
+            <li><a class="nav-link" href="/services/">Prices</a></li>
+          </ul>
+        </li>
+        <li class="nav-group nav-group-tools">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-tools" id="nav-tools-btn">Tools</button>
+          <ul class="nav-panel" id="nav-tools" aria-labelledby="nav-tools-btn">
+            <li><a class="nav-link" href="/sol-token-check/">Token Check</a></li>
+            <li><a class="nav-link" href="/terminal/">SolWhale Terminal</a></li>
+            <li><a class="nav-link" href="/post-checker/">Crypto post checker</a></li>
+            <li><a class="nav-link" href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
+            <li><a class="nav-link" href="/contract-check/registry/">Contract Check registry</a></li>
+            <li><a class="nav-link" href="/autocall/">AutoCall demo (devnet)</a></li>
+            <li><a class="nav-link" href="/tools/">All tools</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-learn" id="nav-learn-btn">Learn</button>
+          <ul class="nav-panel" id="nav-learn" aria-labelledby="nav-learn-btn">
+            <li><a class="nav-link" href="/learn/">Learn hub</a></li>
+            <li><a class="nav-link" href="/ecosystem/">Solana ecosystem</a></li>
+            <li><a class="nav-link" href="/sources/">Data sources</a></li>
+            <li><a class="nav-link" href="/solwhale-watch-pay/samples/">Sample reports</a></li>
+            <li><a class="nav-link" href="/contract-check/sample-report/">Sample contract review</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-company" id="nav-company-btn">Company</button>
+          <ul class="nav-panel" id="nav-company" aria-labelledby="nav-company-btn">
+            <li><a class="nav-link" href="/about/">About</a></li>
+            <li><a class="nav-link" href="/how-we-built-it/">How we built it</a></li>
+            <li><a class="nav-link" href="/roadmap/">Roadmap</a></li>
+            <li><a class="nav-link" href="/contact/">Contact</a></li>
+            <!-- Security Reviews stays hidden until there is a real finding. To show it, delete the word "hidden" on the next line. -->
+            <li hidden><a class="nav-link" href="/security-reviews/">Security Reviews</a></li>
+          </ul>
+        </li>
       </ul>
       <a class="btn btn-light nav-sheet-cta" href="/solwhale-watch-pay/">Get a report</a>
     </nav>
@@ -58,7 +92,7 @@
 <main id="main">
 <section class="report-body"><div class="wrap-narrow">
 <p class="crumbs"><a href="/solwhale-watch-pay/samples/">Sample reports</a> <span aria-hidden="true">/</span> <span>Token due-diligence report</span></p>
-<p class="report-banner">SAMPLE, data as of 2026-11-28 16:06 UTC. Demonstration report from SolWhale Labs, generated from on-chain data. Not a paid customer report.</p><h1>Token due-diligence report: RAY</h1><p>Mint: 4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R  |  Generated: 2026-11-28 16:06 UTC  |  Data: Solana RPC</p><blockquote>This is a list of risk flags from on-chain data, NOT a risk rating. A token with no flags can still be a scam; a token with flags may still be legitimate. Section 7 lists what was not checked. Informational analysis of Solana on-chain data. Nothing here promises a return or says any token or wallet is low-risk. Data may be incomplete or wrong; check it yourself before acting.</blockquote><h2>1. Risk flags</h2><div class='f INFO'><b>INFO</b> <code>MINT_AUTHORITY_RENOUNCED</code> Mint authority is renounced (supply cannot be increased by minting).</div><div class='f INFO'><b>INFO</b> <code>NO_FREEZE_AUTHORITY</code> No freeze authority is set.</div><div class='f HIGH'><b>HIGH</b> <code>CONCENTRATION_HIGH</code> Top 10 non-program holders own 73.7% of supply.</div><div class='f HIGH'><b>HIGH</b> <code>WHALE_TOP1</code> Single largest non-program holder owns 50.9% of supply.</div><h2>2. Mint facts (on-chain)</h2><ul><li>Token program: SPL Token  |  Decimals: 6  |  Supply: 554,997,294.27</li><li>Mint authority: renounced (none)</li><li>Freeze authority: none</li><li>Token-2022 extensions: none</li></ul><h2>3. Holder concentration (top 20 token accounts)</h2><ul><li>Top 1 / 5 / 10 holders (all): 50.9% / 79.5% / 82.6% of supply</li><li>Excluding program/PDA-controlled accounts (pools, vaults, burn): 50.9% / 71.4% / 73.7%</li></ul><div class="table-scroll"><table><tr><th>#</th><th>Owner</th><th>Type</th><th>% of supply</th></tr><tr><td>1</td><td><a href="https://solscan.io/account/8pFhUqCU7Fkxfg2DLytRDf7a9oK4XGtN92PrYwtVQc6G" rel="noopener">8pFh..Qc6G</a></td><td>wallet</td><td>50.93%</td></tr><tr><td>2</td><td><a href="https://solscan.io/account/DdHDoz94o2WJmD9myRobHCwtx1bESpHTd4SSPe6VEZaz" rel="noopener">DdHD..EZaz</a></td><td>wallet</td><td>16.02%</td></tr><tr><td>3</td><td><a href="https://solscan.io/account/4qD717qKoj3Sm8YfHMSR7tSKjWn5An817nArA6nGdcUR" rel="noopener">4qD7..dcUR</a></td><td>program/PDA-controlled</td><td>8.09%</td></tr><tr><td>4</td><td><a href="https://solscan.io/account/9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM" rel="noopener">9WzD..AWWM</a></td><td>wallet</td><td>2.88%</td></tr><tr><td>5</td><td><a href="https://solscan.io/account/GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ" rel="noopener">GThU..hFMJ</a></td><td>program/PDA-controlled</td><td>1.60%</td></tr><tr><td>6</td><td><a href="https://solscan.io/account/3gd3dqgtJ4jWfBfLYTX67DALFetjc5iS72sCgRhCkW2u" rel="noopener">3gd3..kW2u</a></td><td>wallet</td><td>0.92%</td></tr><tr><td>7</td><td><a href="https://solscan.io/account/1x1TSxjBcj4H6Qt9iWMfMrSX2DRqFEcJvAHk6P28dwU" rel="noopener">1x1T..8dwU</a></td><td>wallet</td><td>0.62%</td></tr><tr><td>8</td><td><a href="https://solscan.io/account/CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG" rel="noopener">CBEA..bkVG</a></td><td>wallet</td><td>0.52%</td></tr><tr><td>9</td><td><a href="https://solscan.io/account/EFE3j1pcSP1paUzA86zW7989ZjsFP2J7ginyUqo4ewqR" rel="noopener">EFE3..ewqR</a></td><td>wallet</td><td>0.51%</td></tr><tr><td>10</td><td><a href="https://solscan.io/account/C5oqy6eer5yxbnbMsmZ7fAhRYqWhy1FJxGRfXwtXdBQA" rel="noopener">C5oq..dBQA</a></td><td>wallet</td><td>0.49%</td></tr><tr><td>11</td><td><a href="https://solscan.io/account/7woqjAuxu4WJZyrRdpXa9jN3uer7oZAXw7ctFNFHuZn5" rel="noopener">7woq..uZn5</a></td><td>wallet</td><td>0.45%</td></tr><tr><td>12</td><td><a href="https://solscan.io/account/5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1" rel="noopener">Raydium AMM authority</a></td><td>Raydium AMM authority</td><td>0.39%</td></tr><tr><td>13</td><td><a href="https://solscan.io/account/7yEJAtVPDop5P5Xgn8qkjMb3RqitpfmJwQHTbT1TBdwJ" rel="noopener">7yEJ..BdwJ</a></td><td>wallet</td><td>0.39%</td></tr></table></div><p>Owners are grouped from the 20 largest token accounts only. &#x27;wallet&#x27; only means a normal keypair address: it may be an exchange, custodian, market maker or team wallet. &#x27;PDA-controlled&#x27; is inferred (address is off the ed25519 curve or owned by a program) and usually means a pool/vault, but can also be a team vesting/treasury program.</p><h2>4. Liquidity and market (on-chain pool reserves)</h2><ul><li>Priced pools found: 15 on Raydium AMM v4</li><li>Total liquidity (both sides of reserves): $10,310,433; deepest pool: $5,510,073 on Raydium AMM v4 vs USDC</li><li>Spot price: 1.28264 USD  |  Fully diluted value (supply × spot): $711,864,084</li></ul><p>Price and liquidity are spot marks from on-chain pool reserves at generation time, using the on-chain SOL/USD rate (or a $1 stablecoin peg) for the quote side. Thin or spoofed pools can badly mis-price a token. 24-hour volume, buys/sells and price change are not computed.</p><h2>5. Age</h2><ul><li>The mint has more than 3,000 transactions, so its creation date was not determined from chain data (it is older than the oldest of the 3,000 most recent transactions scanned).</li></ul><h2>6. Large moves by top holders</h2><p>Transfers of &gt;= 0.1% of supply among the last 8 transactions on the token accounts of the five largest non-program holders (older activity not scanned).</p><div class="table-scroll"><table><tr><th>Time (UTC)</th><th>Holder</th><th>Change (tokens)</th><th>% of supply</th><th>Tx</th></tr><tr><td>2024-02-25 00:22</td><td><a href="https://solscan.io/account/8pFhUqCU7Fkxfg2DLytRDf7a9oK4XGtN92PrYwtVQc6G" rel="noopener">8pFh..Qc6G</a></td><td>-2,900,000.00</td><td>0.52%</td><td><a href="https://solscan.io/tx/3a8QyEUsvZaJUmUGc6USLs6vRYR2216cGJXtAu2mgay1muZpCj67jtaTPJGdsy5qk2DTf6AmyTJsSep4WDUKpPJx" rel="noopener">3a8QyEUs..</a></td></tr></table></div><h2>7. What was NOT checked</h2><ul><li>Whether liquidity-pool (LP) tokens are burned or locked: the main rug-pull check for pooled tokens. Verify separately.</li><li>Honeypot / sell simulation: we did not simulate a buy or sell, so we cannot say the token can be sold.</li><li>Token metadata mutability and update authority (Metaplex).</li><li>Connected / bundled / sniper wallet clustering and wash trading.</li><li>Off-chain factors: team identity, website, socials, third-party code reviews, and contract source/upgradeability of related programs.</li><li>Holders beyond the 20 largest token accounts (RPC limit); holder count is not available from keyless Solana RPC.</li><li>Historical price, volume manipulation, and liquidity changes over time.</li><li>24-hour volume, buys/sells and price change: not computed (would need a full trade scan).</li><li>Pools on AMMs other than Raydium AMM v4, and pools not quoted in SOL or a USD stablecoin.</li><li>Exact creation date: the mint has &gt;3,000 transactions, so only the oldest of the most recent 3,000 was seen (token is at least that old).</li></ul><h2>8. Sources</h2><ul><li>Solana RPC: mint account, largest token accounts, transactions</li><li>On-chain pool reserves: Raydium AMM v4 pools versus SOL or USDC/USDT/PYUSD; SOL/USD from Raydium SOL/USDC reserves; stables at a $1 peg.</li></ul><blockquote>Informational analysis of Solana on-chain data. Nothing here promises a return or says any token or wallet is low-risk. Data may be incomplete or wrong; check it yourself before acting.</blockquote><p>To order a SolWhale Watch report, use the checkout page: <a href="https://solwhalelabs.com/solwhale-watch-pay/">https://solwhalelabs.com/solwhale-watch-pay/</a>. Other sample reports: <a href="./">sample reports</a>.</p>
+<p class="report-banner">SAMPLE, data as of 2026-11-28 16:06 UTC. Demonstration report from SolWhale Labs, generated from on-chain data. Not a paid customer report.</p><h1>Token due-diligence report: RAY</h1><p>Mint: 4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R  |  Generated: 2026-11-28 16:06 UTC  |  Data: Solana RPC</p><blockquote>This is a list of risk flags from on-chain data, NOT a risk rating. A token with no flags can still be a scam; a token with flags may still be legitimate. Section 7 lists what was not checked. Informational analysis of Solana on-chain data. Nothing here promises a return or says any token or wallet is low-risk. Data may be incomplete or wrong; check it yourself before acting.</blockquote><h2>1. Risk flags</h2><div class='f INFO'><b>INFO</b> <code>MINT_AUTHORITY_RENOUNCED</code> Mint authority is renounced (supply cannot be increased by minting).</div><div class='f INFO'><b>INFO</b> <code>NO_FREEZE_AUTHORITY</code> No freeze authority is set.</div><div class='f HIGH'><b>HIGH</b> <code>CONCENTRATION_HIGH</code> Top 10 non-program holders own 73.7% of supply.</div><div class='f HIGH'><b>HIGH</b> <code>WHALE_TOP1</code> Single largest non-program holder owns 50.9% of supply.</div><h2>2. Mint facts (on-chain)</h2><ul><li>Token program: SPL Token  |  Decimals: 6  |  Supply: 554,997,294.27</li><li>Mint authority: renounced (none)</li><li>Freeze authority: none</li><li>Token-2022 extensions: none</li></ul><h2>3. Holder concentration (top 20 token accounts)</h2><ul><li>Top 1 / 5 / 10 holders (all): 50.9% / 79.5% / 82.6% of supply</li><li>Excluding program/PDA-controlled accounts (pools, vaults, burn): 50.9% / 71.4% / 73.7%</li></ul><div class="table-scroll"><table><tr><th>#</th><th>Owner</th><th>Type</th><th>% of supply</th></tr><tr><td>1</td><td><a href="https://solscan.io/account/8pFhUqCU7Fkxfg2DLytRDf7a9oK4XGtN92PrYwtVQc6G" rel="noopener">8pFh..Qc6G</a></td><td>wallet</td><td>50.93%</td></tr><tr><td>2</td><td><a href="https://solscan.io/account/DdHDoz94o2WJmD9myRobHCwtx1bESpHTd4SSPe6VEZaz" rel="noopener">DdHD..EZaz</a></td><td>wallet</td><td>16.02%</td></tr><tr><td>3</td><td><a href="https://solscan.io/account/4qD717qKoj3Sm8YfHMSR7tSKjWn5An817nArA6nGdcUR" rel="noopener">4qD7..dcUR</a></td><td>program/PDA-controlled</td><td>8.09%</td></tr><tr><td>4</td><td><a href="https://solscan.io/account/9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM" rel="noopener">9WzD..AWWM</a></td><td>wallet</td><td>2.88%</td></tr><tr><td>5</td><td><a href="https://solscan.io/account/GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ" rel="noopener">GThU..hFMJ</a></td><td>program/PDA-controlled</td><td>1.60%</td></tr><tr><td>6</td><td><a href="https://solscan.io/account/3gd3dqgtJ4jWfBfLYTX67DALFetjc5iS72sCgRhCkW2u" rel="noopener">3gd3..kW2u</a></td><td>wallet</td><td>0.92%</td></tr><tr><td>7</td><td><a href="https://solscan.io/account/1x1TSxjBcj4H6Qt9iWMfMrSX2DRqFEcJvAHk6P28dwU" rel="noopener">1x1T..8dwU</a></td><td>wallet</td><td>0.62%</td></tr><tr><td>8</td><td><a href="https://solscan.io/account/CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG" rel="noopener">CBEA..bkVG</a></td><td>wallet</td><td>0.52%</td></tr><tr><td>9</td><td><a href="https://solscan.io/account/EFE3j1pcSP1paUzA86zW7989ZjsFP2J7ginyUqo4ewqR" rel="noopener">EFE3..ewqR</a></td><td>wallet</td><td>0.51%</td></tr><tr><td>10</td><td><a href="https://solscan.io/account/C5oqy6eer5yxbnbMsmZ7fAhRYqWhy1FJxGRfXwtXdBQA" rel="noopener">C5oq..dBQA</a></td><td>wallet</td><td>0.49%</td></tr><tr><td>11</td><td><a href="https://solscan.io/account/7woqjAuxu4WJZyrRdpXa9jN3uer7oZAXw7ctFNFHuZn5" rel="noopener">7woq..uZn5</a></td><td>wallet</td><td>0.45%</td></tr><tr><td>12</td><td><a href="https://solscan.io/account/5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1" rel="noopener">Raydium AMM authority</a></td><td>Raydium AMM authority</td><td>0.39%</td></tr><tr><td>13</td><td><a href="https://solscan.io/account/7yEJAtVPDop5P5Xgn8qkjMb3RqitpfmJwQHTbT1TBdwJ" rel="noopener">7yEJ..BdwJ</a></td><td>wallet</td><td>0.39%</td></tr></table></div><p>Owners are grouped from the 20 largest token accounts only. &#x27;wallet&#x27; only means a normal keypair address: it may be an exchange, custodian, market maker or team wallet. &#x27;PDA-controlled&#x27; is inferred (address is off the ed25519 curve or owned by a program) and usually means a pool/vault, but can also be a team vesting/treasury program.</p><h2>4. Liquidity and market (on-chain pool reserves)</h2><ul><li>Priced pools found: 15 on Raydium AMM v4</li><li>Total liquidity (both sides of reserves): $10,310,433; deepest pool: $5,510,073 on Raydium AMM v4 vs USDC</li><li>Spot price: 1.28264 USD  |  Fully diluted value (supply × spot): $711,864,084</li></ul><p>Price and liquidity are spot marks from on-chain pool reserves at generation time, using the on-chain SOL/USD rate (or a $1 stablecoin peg) for the quote side. Thin or spoofed pools can badly mis-price a token. 24-hour volume, buys/sells and price change are not computed.</p><h2>5. Age</h2><ul><li>The mint has more than 3,000 transactions, so its creation date was not determined from chain data (it is older than the oldest of the 3,000 most recent transactions scanned).</li></ul><h2>6. Large moves by top holders</h2><p>Transfers of &gt;= 0.1% of supply among the last 8 transactions on the token accounts of the five largest non-program holders (older activity not scanned).</p><div class="table-scroll"><table><tr><th>Time (UTC)</th><th>Holder</th><th>Change (tokens)</th><th>% of supply</th><th>Tx</th></tr><tr><td>2024-02-25 00:22</td><td><a href="https://solscan.io/account/8pFhUqCU7Fkxfg2DLytRDf7a9oK4XGtN92PrYwtVQc6G" rel="noopener">8pFh..Qc6G</a></td><td>-2,900,000.00</td><td>0.52%</td><td><a href="https://solscan.io/tx/3a8QyEUsvZaJUmUGc6USLs6vRYR2216cGJXtAu2mgay1muZpCj67jtaTPJGdsy5qk2DTf6AmyTJsSep4WDUKpPJx" rel="noopener">3a8QyEUs..</a></td></tr></table></div><h2>7. What was NOT checked</h2><ul><li>Whether liquidity-pool (LP) tokens are burned or locked: the main rug-pull check for pooled tokens. Verify separately.</li><li>Honeypot / sell simulation: we did not simulate a buy or sell, so we cannot say the token can be sold.</li><li>Token metadata mutability and update authority (Metaplex).</li><li>Connected / bundled / sniper wallet clustering and wash trading.</li><li>Off-chain factors: team identity, website, socials, third-party code reviews, and contract source/upgradeability of related programs.</li><li>Holders beyond the 20 largest token accounts (RPC limit); holder count is not available from keyless Solana RPC.</li><li>Historical price, volume manipulation, and liquidity changes over time.</li><li>24-hour volume, buys/sells and price change: not computed (would need a full trade scan).</li><li>Pools on AMMs other than Raydium AMM v4, and pools not quoted in SOL or a USD stablecoin.</li><li>Exact creation date: the mint has &gt;3,000 transactions, so only the oldest of the most recent 3,000 was seen (token is at least that old).</li></ul><h2>8. Sources</h2><ul><li>Solana RPC: mint account, largest token accounts, transactions</li><li>On-chain pool reserves: Raydium AMM v4 pools versus SOL or USDC/USDT/PYUSD; SOL/USD from Raydium SOL/USDC reserves; stables at a $1 peg.</li></ul><blockquote>Informational analysis of Solana on-chain data. Nothing here promises a return or says any token or wallet is low-risk. Data may be incomplete or wrong; check it yourself before acting.</blockquote><p>To order a SolWhale report, use the checkout page: <a href="https://solwhalelabs.com/solwhale-watch-pay/">https://solwhalelabs.com/solwhale-watch-pay/</a>. Other sample reports: <a href="./">sample reports</a>.</p>
 </div></section>
 </main>
 <!-- swl:footer:start -->
@@ -83,12 +117,17 @@
         <li><a href="/sol-token-check/">Token Check</a></li>
         <li><a href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
         <li><a href="/contract-check/registry/">Contract Check registry</a></li>
+        <li><a href="/post-checker/">Crypto post checker</a></li>
+        <li><a href="/terminal/">SolWhale Terminal</a></li>
+        <li><a href="/autocall/">AutoCall (devnet demo)</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h2>Resources</h2>
       <ul>
-        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/learn/">Learn</a></li>
+        <li><a href="/ecosystem/">Solana ecosystem</a></li>
+        <li><a href="/sources/">Data sources</a></li>
         <li><a href="/solwhale-watch-pay/samples/">Sample reports</a></li>
         <li><a href="/contract-check/sample-report/">Sample contract review</a></li>
       </ul>
@@ -97,6 +136,8 @@
       <h2>Company</h2>
       <ul>
         <li><a href="/about/">About</a></li>
+        <li><a href="/how-we-built-it/">How we built it</a></li>
+        <li><a href="/roadmap/">Roadmap</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
       <p class="footer-note">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
@@ -119,7 +160,6 @@
   </div>
   <div class="wrap footer-bottom">
     <p>Solana on-chain data, read via Solana RPC.<br>&copy; 2026 SolWhale Labs. Not financial advice.</p>
-    <p class="footer-icons"><a href="https://x.com/sks1578" rel="noopener noreferrer" aria-label="SolWhale Labs on X"><svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4.2l4.1 5.6L17.2 4H20l-6.4 7.3L20.5 20h-4.2l-4.5-6-5.2 6H4l6.6-7.6z"/></svg></a><a href="https://github.com/solwhalelabs" rel="noopener noreferrer" aria-label="SolWhale Labs on GitHub"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.4a3 3 0 00-.8-2.3c2.7-.3 5.6-1.3 5.6-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 00-6 0C6.6 2.6 5.6 2.9 5.6 2.9a4.3 4.3 0 00-.1 3.2 4.6 4.6 0 00-1.3 3.2c0 4.6 2.9 5.7 5.6 6a3 3 0 00-.8 2.3V21"/></svg></a></p>
   </div>
   <div class="footer-art" aria-hidden="true"></div>
 </footer>
