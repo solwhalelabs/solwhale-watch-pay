@@ -95,7 +95,7 @@ else:
 # section 2
 P.append("<h2>B. Exchange wallets: net balance change</h2>")
 P.append('<p class=src>Source: Solana RPC (<code>getSignaturesForAddress</code>, <code>getTransaction</code>), pulled %s. Window: %s. Labels: the title of each wallet\'s Solscan account page, copied as shown at pull time; '
-         "Solscan labels are third-party and not independently verified by us. SOL value at the CoinGecko hourly price at the window end (%s, %s per SOL). "
+         "Solscan labels are third-party and not checked independently by us. SOL value at the CoinGecko hourly price at the window end (%s, %s per SOL). "
          "Net change only: each figure is the wallet's balance after its last transaction in the window minus its balance before its first transaction in the window; gross inflows and outflows are not computed, and moves between a wallet and an exchange's own other wallets are included.</p>" % (e(t(M["pulls"]["exchange"])), e(WIN), e(t(B["price_end_ts"])), usd(B["price_end"], 2)))
 P.append("<div class=scroll><table><tr><th>Wallet (Solscan label)</th><th class=n>Txs in window</th><th class=n>SOL net</th><th class=n>USDC net</th><th class=n>Net, USD</th><th>Data complete</th></tr>")
 for w in sorted(B["wallets"], key=lambda w: -abs(w["net_usd"] or 0)):

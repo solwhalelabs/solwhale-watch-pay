@@ -22,7 +22,7 @@
   var SALES_EVM = "0x672791c02ff009e8ba37A4C59ed9E2e0F67D201d";
   var MAINNET_USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
   var USDC_DECIMALS = 6, SOL_DECIMALS = 9;
-  // Amount caps: a link above the top tier is refused (no cash refunds, so a crafted link must not
+  // Amount caps: a link above the top tier is refused (refunds are reviewed case by case, so a crafted link must not
   // prefill a large payment). Top tier is 12 USDC; SOL cap leaves margin over 12 USDC at current rates.
   var MAX_USDC_ATOMIC = 12000000n;     // 12 USDC   (default cap: the largest Watch product)
   var MAX_SOL_LAMPORTS = 500000000n;   // 0.5 SOL

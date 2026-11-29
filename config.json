@@ -7,7 +7,7 @@
     "summary": "A written report on one Solana wallet or token, built from on-chain data and sent by email. Fixed prices in USDC, and you approve the payment in your own wallet.",
     "source_url": "https://github.com/solwhalelabs/solwhale-watch-pay",
     "contact": "support@solwhalelabs.com",
-    "refund_policy": "Refund requests go to support@solwhalelabs.com. Each one is reviewed case by case. Overpayments are handled the same way."
+    "refund_policy": "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
   },
   "cluster": "mainnet-beta",
   "recipient": "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H",
@@ -16,7 +16,7 @@
     {
       "id": "wallet_report",
       "name": "Wallet intelligence report",
-      "description": "A one-off report on a single Solana wallet, built from on-chain data: account type, SOL and token holdings, recent activity, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed.",
+      "description": "A one-off report on a single Solana wallet, built from on-chain data: account type, SOL and token holdings, recent activity, large movements, counterparties, SOL flows, and realized PnL only where a single token was swapped against USDC, USDT or PYUSD in the scanned window. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed, usually within 10 minutes.",
       "access_days": null,
       "needs_subject": "wallet",
       "needs_email": true,
@@ -25,13 +25,13 @@
         "USDC": "5.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ]
     },
     {
       "id": "token_report",
       "name": "Token due-diligence report",
-      "description": "A one-off report on a single token mint. It lists risk flags from on-chain data — mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. The report also lists what was not checked, including LP locks and honeypot tests.",
+      "description": "A one-off report on a single token mint. It lists risk flags from on-chain data — mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. It can take longer than a wallet report, up to about 12 hours. The report also lists what was not checked, including LP locks and honeypot tests.",
       "access_days": null,
       "needs_subject": "token",
       "needs_email": true,
@@ -40,7 +40,7 @@
         "USDC": "3.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ]
     },
     {
@@ -55,14 +55,14 @@
         "USDC": "12.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ],
       "online": false
     },
     {
       "id": "alerts_30d",
       "name": "30 days of whale alerts",
-      "description": "Thirty days of sampled whale-movement alerts: one email digest per day, sent by the team. A missed digest day is credited as an extra plan day. No auto-renew. A web page for alerts is not built yet.",
+      "description": "Thirty days of sampled whale-movement alerts: one email digest per day, sent by email. A missed digest day is credited as an extra plan day. No auto-renew.",
       "access_days": 30,
       "needs_subject": null,
       "needs_email": true,
@@ -71,11 +71,11 @@
         "USDC": "9.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ]
     }
   ],
-  "delivery_instructions": "Reports are sent by email as an attachment or a file link. Whale alerts are one email digest per day.",
+  "delivery_instructions": "Reports are sent by email as an attachment or a file link. Wallet reports usually arrive within 10 minutes of on-chain confirmation. A token report can take longer than a wallet report, up to about 12 hours. Whale alerts are one email digest per day.",
   "api_base": "",
   "turnstile_sitekey": "0x4AAAAAAGXrz6JsAL2CJ2zI",
   "evm": {
