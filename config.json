@@ -7,7 +7,7 @@
     "summary": "A one-off report on a Solana wallet or token, built from on-chain data. Connect only to pay. You approve every payment in your wallet. It samples on-chain activity; it is not a full history of the chain.",
     "source_url": "https://github.com/solwhalelabs/solwhale-watch-pay",
     "contact": "hello@solwhalelabs.com",
-    "refund_policy": "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+    "refund_policy": "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
   },
   "cluster": "mainnet-beta",
   "recipient": "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H",
@@ -25,7 +25,7 @@
         "USDC": "5.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ]
     },
     {
@@ -40,7 +40,7 @@
         "USDC": "3.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ]
     },
     {
@@ -55,7 +55,7 @@
         "USDC": "12.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ],
       "online": false
     },
@@ -71,7 +71,7 @@
         "USDC": "9.00"
       },
       "refund_terms": [
-        "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+        "If your order isn't delivered within 24 hours of on-chain confirmation, we deliver it or credit your account. Overpayments are credited as extra reports or alert time. Refund requests are reviewed case by case at support@solwhalelabs.com, and late payments are handled by hand."
       ]
     }
   ],
