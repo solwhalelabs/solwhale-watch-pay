@@ -30,6 +30,12 @@ test("audit-10 P1-8: order page is cards, form, then collapsed FAQ; report conte
   for (const jargon of ["Markdown", "PnL", "stable peg", "heuristic", "finalized blocks", "SOL checkout is not available"])
     assert.ok(!main.includes(jargon), jargon);
   assert.ok(main.includes("Your report arrives by email, ready to read on your phone."));
+  // Safety audit-10 nit: the heading matches the form's own "Step 1 of 2 / Step 2 of 2"; delivery is a plain line after the list.
+  assert.ok(main.includes("<h2>Order in two steps</h2>") && !main.includes("three steps"));
+  const ol = main.slice(main.indexOf('<ol class="compact pay-steps-compact">'), main.indexOf("</ol>", main.indexOf('<ol class="compact pay-steps-compact">')));
+  assert.strictEqual((ol.match(/<li>/g) || []).length, 2);
+  assert.ok(read("assets/order-form.js").includes("Step 2 of 2") && !read("assets/order-form.js").includes("of 3"));
+  assert.ok(main.includes('</ol>\n      <p class="muted small">Then your report comes by email. Keep the order ID this page shows.</p>'));
   const faq = main.slice(main.indexOf('id="faq"'));
   assert.strictEqual((faq.match(/<details>/g) || []).length, (faq.match(/<summary>/g) || []).length);
   assert.ok(!/<details open/.test(main), "FAQ collapsed");
