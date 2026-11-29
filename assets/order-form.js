@@ -1,5 +1,6 @@
 /*! SolWhale online checkout v1.0.0 (MIT, SolWhale Labs). No CDN. The only third-party code is Cloudflare's
- * Turnstile bot check, loaded by turnstile.js once a site key is set in config.json.
+ * Turnstile bot check, loaded by turnstile.js once a site key is set in config.json, and the Solana Pay
+ * library (@solana/pay encodeURL + createQR), vendored as assets/solana-pay.js and served from this site.
  *
  * Order online: the page sends the product, the target address and a delivery email to the order
  * service (api.solwhalelabs.com). The service, not this page, sets the order ID, the amount, the
@@ -16,6 +17,18 @@
   "use strict";
   var mount = document.getElementById("swl-checkout");
   if (!mount) return;
+  // Vendored Solana Pay library (assets/solana-pay.js), loaded from the same folder as this script so the
+  // Watch page and the Contract Check page both find it. If it does not load, qrcode.js draws the QR.
+  var ME = document.currentScript && document.currentScript.src;
+  var spLoad = new Promise(function (res) {
+    if (window.SWLSolanaPay) return res(window.SWLSolanaPay);
+    if (!ME) return res(null);
+    var s = document.createElement("script");
+    s.src = ME.replace(/[^\/]*$/, "") + "solana-pay.js";
+    s.onload = function () { res(window.SWLSolanaPay || null); };
+    s.onerror = function () { res(null); };
+    document.head.appendChild(s);
+  });
   var C = window.SWLPayCore;
   var SALES = "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H";
   var USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -52,6 +65,14 @@
     if (r && r.body && typeof r.body.message === "string" && r.body.message.length < 300) return r.body.message;
     return "Could not reach the order service. Nothing was charged. Please try again.";
   }
+  // One random ID per page load, sent with every order request from this page. A retry or a second
+  // click sends the same ID, so the order service can recognise the repeat (it ignores unknown fields today).
+  var CLIENT_NONCE = (function () {
+    var b = new Uint8Array(16);
+    try { (window.crypto || window.msCrypto).getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+    var h = ""; for (var j = 0; j < 16; j++) h += (b[j] < 16 ? "0" : "") + b[j].toString(16);
+    return h;
+  })();
   function turnstileToken(form) {
     var i = form.querySelector('input[name="cf-turnstile-response"]');
     return i ? i.value : undefined;
@@ -68,6 +89,13 @@
     var u = String(o.solana_pay_url || "");
     if (u.indexOf("solana:" + SALES + "?") !== 0 || u.indexOf("memo=" + o.order_id) < 0) throw bad("bad link");
     if (u.indexOf("@") >= 0) throw bad("bad link");
+    // The link itself must carry this order's amount, token and reference (the QR and buttons use it unchanged).
+    // Wallets read the FIRST copy of a key: refuse repeated or unknown keys, and require a plain decimal amount.
+    var qs = {}, ALLOWED = { amount: 1, "spl-token": 1, reference: 1, label: 1, message: 1, memo: 1 };
+    u.slice(u.indexOf("?") + 1).split("&").forEach(function (kv) { var j = kv.indexOf("="), k = j > 0 ? kv.slice(0, j) : kv; if (!ALLOWED[k] || Object.prototype.hasOwnProperty.call(qs, k)) throw bad("bad link"); qs[k] = decodeURIComponent(kv.slice(j + 1).replace(/\+/g, "%20")); });
+    if (!/^\d+(\.\d+)?$/.test(qs.amount || "")) throw bad("bad link");
+    if (qs.memo !== o.order_id || (qs.reference || null) !== (o.reference || null) || Number(qs.amount) !== Number(o.amount)) throw bad("bad link");
+    if (o.currency === "USDC" ? qs["spl-token"] !== USDC_MINT : qs["spl-token"] !== undefined) throw bad("bad link");
     return o;
   }
 
@@ -101,6 +129,9 @@
       '<dt>To (Sales address)</dt><dd><code id="oc-to" class="oc-break"></code></dd>' +
       '</dl>' +
       '<p id="oc-expiry" class="notice small" hidden></p>' +
+      '<p id="oc-sp-note" class="muted small"></p>' +
+      '<div id="oc-mobile-pay" class="oc-mobile-pay" hidden><p><a id="oc-mlink" class="btn btn-primary btn-big" rel="noopener">Pay with wallet</a></p>' +
+      '<p class="muted small">Opens your Solana wallet app with this payment filled in. Check the amount and the Sales address there, then approve.</p></div>' +
       '<div id="oc-wallet-slot"></div>' +
       '<details id="oc-fallback" class="oc-fallback"><summary>Pay from a phone or another wallet (QR code)</summary>' +
       '<div class="oc-fallback-body"><div id="oc-qr" class="qr oc-qr" role="img" aria-label="Solana Pay QR code for this order"></div>' +
@@ -136,17 +167,64 @@
     d.appendChild(ul); box.appendChild(d);
   }
 
-  function showQR(url) {
-    var q = $("oc-qr"); q.textContent = "";
+  // Solana Pay link + QR for this order. The page builds the link itself with @solana/pay encodeURL from
+  // the checked order fields, then compares it with the service's solana_pay_url. The service's link is
+  // what the QR and buttons always carry (the service and the order email use it); data-sp records
+  // the comparison: "exact", "same-fields" (same values, different escaping) or "differs".
+  function spFields(o) {
+    var f = { recipient: o.recipient, amount: Number(o.amount), reference: o.reference,
+              label: "SolWhale Labs", message: o.product && o.product.name, memo: o.order_id };
+    if (o.currency === "USDC") f.splToken = o.spl_token;
+    return f;
+  }
+  function spParams(u) {
+    var i = u.indexOf("?"), out = [u.slice(0, i < 0 ? u.length : i)];
+    if (i >= 0) u.slice(i + 1).split("&").forEach(function (kv) {
+      var j = kv.indexOf("="); out.push(kv.slice(0, j) + "=" + decodeURIComponent(kv.slice(j + 1).replace(/\+/g, "%20")));
+    });
+    return out.join("\n");
+  }
+  function spCompare(o, SP) {
     try {
-      var qr = qrcode(0, "M"); qr.addData(url); qr.make();
-      q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); // generated locally from the checked link
-    } catch (e) { q.textContent = "QR unavailable; use the button below."; }
-    $("oc-link").href = url;
+      var mine = String(SP.encodeURL(spFields(o)));
+      if (mine === o.solana_pay_url) return "exact";
+      return spParams(mine) === spParams(o.solana_pay_url) ? "same-fields" : "differs";
+    } catch (e) { return "differs"; }
+  }
+  function showQR(o) {
+    var url = o.solana_pay_url, q = $("oc-qr"), seq = (showQR.seq = (showQR.seq || 0) + 1);
+    q.textContent = ""; q.removeAttribute("data-sp");
+    // The wallet links get their href only after the page check passes (never before the async compare).
+    $("oc-link").removeAttribute("href"); $("oc-mlink").removeAttribute("href");
+    function setLinks() { $("oc-link").href = url; $("oc-mlink").href = url; }
+    function fallback() {
+      try {
+        var qr = qrcode(0, "M"); qr.addData(url); qr.make();
+        q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); // generated locally from the checked link
+      } catch (e) { q.textContent = "QR unavailable; use the button below."; }
+    }
+    return spLoad.then(function (SP) {
+      if (seq !== showQR.seq) return;
+      if (!SP) { q.setAttribute("data-sp", "no-lib"); setLinks(); return fallback(); }   // checkResponse already passed
+      var cmp = spCompare(o, SP); q.setAttribute("data-sp", cmp);
+      if (cmp === "differs") { q.textContent = "This payment link did not pass the page check. Do not pay; reload the page or contact support."; return; }
+      setLinks();
+      try {
+        q.textContent = ""; SP.createQR(url, 256).append(q);
+        // The library's SVG has a fixed 256px size and no viewBox; add one so it scales to the QR box instead of being cut off.
+        var svg = q.querySelector("svg"); if (svg && !svg.getAttribute("viewBox")) svg.setAttribute("viewBox", "0 0 256 256");
+      } catch (e) { fallback(); }
+    });
   }
 
   function expiry(o, opts) {
     var p = $("oc-expiry"); clearInterval(timer);
+    if (o.currency === "USDC") {
+      // The order service keeps a USDC order payable for 24 hours (ORDER_TTL_SECONDS in the Worker).
+      var hrs = typeof o.expires_at === "number" && typeof o.created_at === "number" ? Math.round((o.expires_at - o.created_at) / 3600) : 24;
+      p.textContent = "Pay within " + (hrs > 0 ? hrs : 24) + " hours. The amount stays the same until then.";
+      p.hidden = false; return;
+    }
     if (o.currency !== "SOL" || !o.quote) { p.hidden = true; return; }
     p.hidden = false;
     function tick() {
@@ -185,7 +263,15 @@
     txt($("oc-quote"), o.currency === "SOL" && o.quote ? "(" + o.product.usdc + " USDC at about $" + Number(o.quote.sol_usd).toFixed(2) + "/SOL)" : "");
     txt($("oc-to"), o.recipient);
     txt($("oc-ref"), o.reference);
-    showQR(o.solana_pay_url);
+    showQR(o);
+    txt($("oc-sp-note"), "Pays with Solana Pay: a plain " + o.currency + " transfer to our Sales address. No approvals.");
+    // Phones: one tap opens the wallet app with the Solana Pay link (primary), then the connected-wallet button.
+    // Desktop: the QR code is primary (scan with a phone wallet), the connected-wallet button comes second.
+    var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    $("oc-mobile-pay").hidden = !mobile;
+    var fb = $("oc-fallback"), slot = $("oc-wallet-slot");
+    if (mobile) { if (fb.previousElementSibling !== slot) slot.parentNode.insertBefore(fb, slot.nextSibling); }
+    else if (fb.nextElementSibling !== slot) slot.parentNode.insertBefore(fb, slot);
     renderTerms(o.refund_terms || (opts && opts.terms));
     expiry(o, opts);
     // Move the connected-wallet card into this panel and load this order into it.
@@ -194,7 +280,7 @@
       $("oc-wallet-slot").appendChild(wp);
       wp.classList.add("wp-server");
       window.SWLWalletPay.loadOrder(o.solana_pay_url, opts && opts.quoted ? o.product : null);
-      $("oc-fallback").open = false;
+      fb.open = !mobile;
     } else {
       $("oc-fallback").open = true;    // no wallet flow on this page: the QR is the way to pay
     }
@@ -236,7 +322,7 @@
   });
 
   window.SWLOrder = Object.freeze({ checkout: checkout, post: post, fail: fail, el: el, isPubkey: isPubkey,
-    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken, checkEvmResponse: checkEvmResponse, priceAtomic: priceAtomic });
+    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken, clientNonce: CLIENT_NONCE, checkEvmResponse: checkEvmResponse, checkResponse: checkResponse, priceAtomic: priceAtomic });
 
   // ---------------- Watch order form ----------------
   if (mount.getAttribute("data-mode") !== "watch") return;
@@ -383,8 +469,10 @@
     form.addEventListener("change", sync); sync();
 
     function setErr(input, t) { var e = $(input.id + "-err"); e.textContent = t || ""; input.setAttribute("aria-invalid", t ? "true" : "false"); }
+    var locked = false;   // set once Step 2 (the payment details) is showing: one order per page load
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      if (locked || btn.disabled) return;
       var t = tier(), ok = true;
       setErr(target, ""); setErr(email, ""); msg(m, "");
       if (!t) { msg(m, "Choose a product.", "err"); return; }
@@ -398,7 +486,7 @@
       if (payer) setErr(payer, "");
       btn.disabled = true; msg(m, "Creating your order…");
       var req = { product: t.id, currency: c, target: t.needs_subject ? tv : null, email: ev2,
-        website: hp.value, turnstile_token: turnstileToken(form) };
+        website: hp.value, turnstile_token: turnstileToken(form), client_nonce: CLIENT_NONCE };
       if (chain === "base") { req.chain = "base"; if (pv) req.payer = pv; }
       post("/order", req)
         .then(function (r) {
@@ -407,9 +495,10 @@
           if (chain === "base") { checkEvmResponse(r.body, priceAtomic(t.prices.USDC), pv); renderEvm(r.body, { terms: t.refund_terms, where: mount }); }
           else checkout(r.body, { terms: t.refund_terms, where: mount });
           form.classList.add("oc-form-done");
+          locked = true;    // keep the button disabled: a second click must not create a second order
+          Array.prototype.forEach.call(form.elements, function (x) { x.disabled = true; });
         })
-        .catch(function (r) { msg(m, fail(r), "err"); })
-        .then(function () { btn.disabled = false; });
+        .catch(function (r) { btn.disabled = false; msg(m, fail(r), "err"); });   // re-enable only after an error
     });
   }
   fetch("config.json", { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (cfg) {

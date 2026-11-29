@@ -212,6 +212,26 @@ function tsEnv(config, { blockScript = false } = {}) {
     assert.throws(() => SWL.checkEvmResponse(evmReply({ payer: "0x" + "1".repeat(40) }), price, "0x" + "2".repeat(40)), /bad payer/);
     assert.throws(() => SWL.checkEvmResponse(null, price, ""), /bad/);
   });
+  await run("solana link: repeated, unknown or non-decimal fields are refused; the wallet links are set only after the check", async () => {
+    const MEMO = "SWP-B4SM1JZ8";
+    const reply = (u, over = {}) => ({ order_id: MEMO, memo: MEMO, recipient: C.SALES_SOL, currency: "USDC", spl_token: C.MAINNET_USDC_MINT,
+      amount: "5", reference: REF, solana_pay_url: u, ...over });
+    const good = link("5", true);
+    assert.ok(SWL.checkResponse(reply(good)), "a good USDC link passes");
+    assert.ok(SWL.checkResponse(reply(link("0.05", false), { currency: "SOL", spl_token: undefined, amount: "0.05" })), "a good SOL link passes");
+    const cases = {
+      "repeated amount (wallets read the first)": good.replace("amount=5", "amount=500") + "&amount=5",
+      "repeated spl-token": good + "&spl-token=" + C.MAINNET_USDC_MINT,
+      "exponent amount 5e0": good.replace("amount=5", "amount=5e0"),
+      "unknown extra field": good + "&redirect=https%3A%2F%2Fexample.com",
+      "key without value": good + "&amount",
+    };
+    for (const [name, u] of Object.entries(cases)) assert.throws(() => SWL.checkResponse(reply(u)), /bad link/, name);
+    const show = OF_SRC.slice(OF_SRC.indexOf("function showQR"), OF_SRC.indexOf("function expiry"));
+    assert.ok(show.indexOf('removeAttribute("href")') < show.indexOf("spLoad.then"), "links cleared before the async check");
+    assert.ok(show.lastIndexOf("setLinks();") > show.indexOf('cmp === "differs"'), "links set only after the compare passes");
+    assert.ok(!/\$\("oc-mlink"\)\.href = o\.solana_pay_url/.test(OF_SRC), "no early one-tap href");
+  });
   await run("base: the wallet link is built from the checked constants and the card uses text, not HTML from the reply", async () => {
     assert.ok(OF_SRC.includes('"ethereum:" + o.token + "@" + BASE_CHAIN_ID + "/transfer?address=" + o.recipient'));
     const fn = OF_SRC.slice(OF_SRC.indexOf("function renderEvm"), OF_SRC.indexOf("function render(cfg)"));

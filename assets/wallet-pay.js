@@ -23,7 +23,10 @@
   var EVM_PAY_ENABLED = false;
 
   var RPCS = {
-    "mainnet-beta": ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+    // api.mainnet-beta.solana.com answers 403 "Access forbidden" to browser requests (any Origin header),
+    // so it is not listed. Tested 29 Nov 2026 with an Origin header: no other keyless endpoint answered
+    // getMultipleAccounts, getLatestBlockhash and getSignatureStatuses, so PublicNode is the only one.
+    "mainnet-beta": ["https://solana-rpc.publicnode.com"],
     "devnet": ["https://api.devnet.solana.com"]
   };
 
@@ -89,12 +92,50 @@
   }
   function allWallets() { return wallets.concat(legacyEntries()); }
 
+  // ---- no wallet found: install links, and on a phone, open this page inside a wallet app ----
+  // Universal links (target and ref URL-encoded): Phantom /ul/browse/, Solflare and Backpack /ul/v1/browse/.
+  var WALLET_APPS = [
+    { name: "Phantom", install: "https://phantom.com/download", browse: "https://phantom.app/ul/browse/" },
+    { name: "Solflare", install: "https://solflare.com/download", browse: "https://solflare.com/ul/v1/browse/" },
+    { name: "Backpack", install: "https://backpack.app/downloads", browse: "https://backpack.app/ul/v1/browse/" }
+  ];
+  function isMobile() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ""); }
+  // The page to open inside the wallet: this page, carrying the current order's payment link (#pay=),
+  // which init() reads, so the same order is ready to pay there.
+  function browseTarget() {
+    var base = location.origin + location.pathname;
+    var link = req && $("wp-link") ? $("wp-link").value : "";
+    return link ? base + "#pay=" + encodeURIComponent(link) : base;
+  }
+  function browseLink(app) { return app.browse + encodeURIComponent(browseTarget()) + "?ref=" + encodeURIComponent(location.origin); }
+  function renderGetWallet(show) {
+    var none = $("wp-none"); if (!none) return;
+    var box = $("wp-get");
+    if (!box) { box = el("div", "wp-get"); box.id = "wp-get"; none.parentNode.insertBefore(box, none.nextSibling); }
+    box.hidden = !show; box.textContent = "";
+    if (!show) return;
+    function links(title, href, label) {
+      box.appendChild(el("p", "small", title));
+      var ul = el("ul", "wp-get-list");
+      WALLET_APPS.forEach(function (a) {
+        var li = el("li"), x = el("a", "btn btn-secondary", label + " " + a.name);
+        x.href = href(a); x.rel = "noopener";
+        if (label === "Install") x.target = "_blank";
+        li.appendChild(x); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if (isMobile()) links("On your phone, open this page inside your wallet app to pay:", browseLink, "Open in");
+    links("No wallet yet? Get one, then come back to this page:", function (a) { return a.install; }, "Install");
+  }
+
   // ---- picker ----
   function renderPicker() {
     var list = $("wp-wallets"); if (!list) return;
     list.textContent = "";
     var ws = allWallets();
     $("wp-none").hidden = ws.length > 0;
+    renderGetWallet(ws.length === 0);
     ws.forEach(function (x) {
       var li = el("li"), b = el("button", "wp-wallet");
       b.type = "button";
@@ -115,8 +156,15 @@
   function closePicker() { var d = $("wp-picker"); if (d.close && d.open) d.close(); else d.removeAttribute("open"); }
 
   // ---- connect / disconnect ----
+  var CONNECT_TIMEOUT_MS = 60000, connectSeq = 0;
+  function retryButton(x) {
+    var b = el("button", "btn btn-secondary wp-retry", "Retry"); b.type = "button";
+    b.addEventListener("click", function () { connect(x); });
+    $("wp-msg").appendChild(document.createTextNode(" ")); $("wp-msg").appendChild(b);
+  }
   function connect(x) {
-    closePicker(); msg("Waiting for your wallet…");
+    closePicker(); msg("Waiting for " + x.name + "… Approve the connection in your wallet.");
+    var seq = ++connectSeq;
     var p;
     if (x.kind === "standard") {
       p = x.w.features["standard:connect"].connect().then(function (res) {
@@ -129,12 +177,28 @@
     } else if (x.kind === "phantom-legacy") {
       p = x.w.connect().then(function (r) { return { address: String((r && r.publicKey) || x.w.publicKey), acct: null }; });
     } else return;
-    p.then(function (a) {
+    var timer = null;
+    var timeout = new Promise(function (_, reject) {
+      timer = setTimeout(function () { var e = new Error("timeout"); e.timeout = true; reject(e); }, CONNECT_TIMEOUT_MS);
+    });
+    Promise.race([p, timeout]).then(function (a) {
+      clearTimeout(timer);
+      if (seq !== connectSeq) return;   // a newer attempt (Retry) owns the message now
       if (!C.isPubkey(a.address)) throw new Error("the wallet returned an invalid address");
       sel = x; account = a; renderState(); msg("Connected " + short(a.address) + ". Nothing is sent until you press Pay and approve it in your wallet.", "ok");
-    }).catch(function (e) { msg("Not connected: " + (e && e.message ? e.message : "request was declined"), "err"); });
+    }).catch(function (e) {
+      clearTimeout(timer);
+      if (seq !== connectSeq) return;
+      if (e && e.timeout) {
+        msg(x.name + " did not answer within 60 seconds. Open or unlock your wallet, then press Retry. You can also pay with the QR code or link on this page.", "err");
+      } else {
+        msg("Not connected: " + (e && e.message ? e.message : "request was declined"), "err");
+      }
+      retryButton(x);
+    });
   }
   function disconnect() {
+    if (sel && sel.header && window.SWLWallet) { window.SWLWallet.disconnect(); return; }
     var x = sel; sel = null; account = null; renderState(); msg("Disconnected.");
     try {
       if (x && x.kind === "standard" && x.w.features["standard:disconnect"]) x.w.features["standard:disconnect"].disconnect();
@@ -175,7 +239,8 @@
       $("wp-o-amount").textContent = req.amount + " " + req.currency;
       $("wp-o-to").textContent = req.recipient;
       $("wp-o-ref").textContent = req.reference || "(none; matched by the order-ID memo)";
-      $("wp-o-solnote").hidden = req.currency !== "SOL" || req.server;
+      var solNote = $("wp-o-solnote");   // not every page has this note (Contract Check does not)
+      if (solNote) solNote.hidden = req.currency !== "SOL" || req.server;
       $("wp-order").hidden = false;
       msg(paidOrders[req.orderId] ? "A payment for this order was already sent from this page." : "");
       if (req.currency === "SOL") checkSolPrice();
@@ -306,13 +371,20 @@
     $("wp-disconnect").addEventListener("click", disconnect);
     $("wp-pay").addEventListener("click", pay);
     $("wp-link").addEventListener("input", function () { readLink(false); });
-    var hc = $("wp-header-connect");
-    if (hc) hc.addEventListener("click", function () { setTimeout(openPicker, 350); });
     var h = location.hash;
     if (h.indexOf("#pay=") === 0) {
-      try { $("wp-link").value = decodeURIComponent(h.slice(5)); readLink(false); root.scrollIntoView(); } catch (_) {}
+      try {
+        $("wp-link").value = decodeURIComponent(h.slice(5)); readLink(false);
+        // Opened from an "Open in wallet" link: the page CSS hides this card outside the order panel, so show it here.
+        if (window.getComputedStyle && getComputedStyle(root).display === "none") root.style.display = "block";
+        root.scrollIntoView();
+      } catch (_) {}
     }
     renderState();
+    // Header wallet (window.SWLWallet, from the deferred /assets/wallet.js): adopt it for the pay step.
+    function adopt() { var H = window.SWLWallet, g = H && H.getWallet(); if (g && (g.kind === "phantom-legacy" || (g.kind === "standard" && isSolanaWallet(g.w)))) { sel = { kind: g.kind, name: g.name, icon: g.icon, w: g.w, header: true }; account = { address: H.getAddress(), acct: g.account }; } else if (sel && sel.header) { sel = null; account = null; } renderState(); }
+    window.addEventListener("swl:wallet", adopt); adopt();
+    // The page's own Connect button keeps the checkout picker (60-second timeout, Retry, open-in-wallet links); the header picker is not wired to it on purpose.
     ready = true;
     if (pending) { var p = pending; pending = null; loadOrder(p[0], p[1]); }
   }
