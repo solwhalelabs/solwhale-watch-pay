@@ -90,7 +90,10 @@
     if (u.indexOf("solana:" + SALES + "?") !== 0 || u.indexOf("memo=" + o.order_id) < 0) throw bad("bad link");
     if (u.indexOf("@") >= 0) throw bad("bad link");
     // The link itself must carry this order's amount, token and reference (the QR and buttons use it unchanged).
-    var qs = {}; u.slice(u.indexOf("?") + 1).split("&").forEach(function (kv) { var j = kv.indexOf("="); if (j > 0) qs[kv.slice(0, j)] = decodeURIComponent(kv.slice(j + 1).replace(/\+/g, "%20")); });
+    // Wallets read the FIRST copy of a key: refuse repeated or unknown keys, and require a plain decimal amount.
+    var qs = {}, ALLOWED = { amount: 1, "spl-token": 1, reference: 1, label: 1, message: 1, memo: 1 };
+    u.slice(u.indexOf("?") + 1).split("&").forEach(function (kv) { var j = kv.indexOf("="), k = j > 0 ? kv.slice(0, j) : kv; if (!ALLOWED[k] || Object.prototype.hasOwnProperty.call(qs, k)) throw bad("bad link"); qs[k] = decodeURIComponent(kv.slice(j + 1).replace(/\+/g, "%20")); });
+    if (!/^\d+(\.\d+)?$/.test(qs.amount || "")) throw bad("bad link");
     if (qs.memo !== o.order_id || (qs.reference || null) !== (o.reference || null) || Number(qs.amount) !== Number(o.amount)) throw bad("bad link");
     if (o.currency === "USDC" ? qs["spl-token"] !== USDC_MINT : qs["spl-token"] !== undefined) throw bad("bad link");
     return o;
@@ -191,7 +194,9 @@
   function showQR(o) {
     var url = o.solana_pay_url, q = $("oc-qr"), seq = (showQR.seq = (showQR.seq || 0) + 1);
     q.textContent = ""; q.removeAttribute("data-sp");
-    $("oc-link").href = url;
+    // The wallet links get their href only after the page check passes (never before the async compare).
+    $("oc-link").removeAttribute("href"); $("oc-mlink").removeAttribute("href");
+    function setLinks() { $("oc-link").href = url; $("oc-mlink").href = url; }
     function fallback() {
       try {
         var qr = qrcode(0, "M"); qr.addData(url); qr.make();
@@ -200,9 +205,10 @@
     }
     return spLoad.then(function (SP) {
       if (seq !== showQR.seq) return;
-      if (!SP) { q.setAttribute("data-sp", "no-lib"); return fallback(); }
+      if (!SP) { q.setAttribute("data-sp", "no-lib"); setLinks(); return fallback(); }   // checkResponse already passed
       var cmp = spCompare(o, SP); q.setAttribute("data-sp", cmp);
-      if (cmp === "differs") { q.textContent = "This payment link did not pass the page check. Do not pay; reload the page or contact support."; $("oc-link").removeAttribute("href"); $("oc-mlink").removeAttribute("href"); return; }
+      if (cmp === "differs") { q.textContent = "This payment link did not pass the page check. Do not pay; reload the page or contact support."; return; }
+      setLinks();
       try {
         q.textContent = ""; SP.createQR(url, 256).append(q);
         // The library's SVG has a fixed 256px size and no viewBox; add one so it scales to the QR box instead of being cut off.
@@ -263,7 +269,6 @@
     // Desktop: the QR code is primary (scan with a phone wallet), the connected-wallet button comes second.
     var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
     $("oc-mobile-pay").hidden = !mobile;
-    $("oc-mlink").href = o.solana_pay_url;
     var fb = $("oc-fallback"), slot = $("oc-wallet-slot");
     if (mobile) { if (fb.previousElementSibling !== slot) slot.parentNode.insertBefore(fb, slot.nextSibling); }
     else if (fb.nextElementSibling !== slot) slot.parentNode.insertBefore(fb, slot);
@@ -317,7 +322,7 @@
   });
 
   window.SWLOrder = Object.freeze({ checkout: checkout, post: post, fail: fail, el: el, isPubkey: isPubkey,
-    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken, clientNonce: CLIENT_NONCE, checkEvmResponse: checkEvmResponse, priceAtomic: priceAtomic });
+    EMAIL_RE: EMAIL_RE, turnstileToken: turnstileToken, clientNonce: CLIENT_NONCE, checkEvmResponse: checkEvmResponse, checkResponse: checkResponse, priceAtomic: priceAtomic });
 
   // ---------------- Watch order form ----------------
   if (mount.getAttribute("data-mode") !== "watch") return;
