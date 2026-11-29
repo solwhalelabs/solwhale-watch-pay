@@ -122,6 +122,9 @@
       '<dt>To (Sales address)</dt><dd><code id="oc-to" class="oc-break"></code></dd>' +
       '</dl>' +
       '<p id="oc-expiry" class="notice small" hidden></p>' +
+      '<p id="oc-sp-note" class="muted small"></p>' +
+      '<div id="oc-mobile-pay" class="oc-mobile-pay" hidden><p><a id="oc-mlink" class="btn btn-primary btn-big" rel="noopener">Pay with wallet</a></p>' +
+      '<p class="muted small">Opens your Solana wallet app with this payment filled in. Check the amount and the Sales address there, then approve.</p></div>' +
       '<div id="oc-wallet-slot"></div>' +
       '<details id="oc-fallback" class="oc-fallback"><summary>Pay from a phone or another wallet (QR code)</summary>' +
       '<div class="oc-fallback-body"><div id="oc-qr" class="qr oc-qr" role="img" aria-label="Solana Pay QR code for this order"></div>' +
@@ -246,6 +249,15 @@
     txt($("oc-to"), o.recipient);
     txt($("oc-ref"), o.reference);
     showQR(o);
+    txt($("oc-sp-note"), "Pays with Solana Pay: a plain " + o.currency + " transfer to our Sales address. No approvals.");
+    // Phones: one tap opens the wallet app with the Solana Pay link (primary), then the connected-wallet button.
+    // Desktop: the QR code is primary (scan with a phone wallet), the connected-wallet button comes second.
+    var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    $("oc-mobile-pay").hidden = !mobile;
+    $("oc-mlink").href = o.solana_pay_url;
+    var fb = $("oc-fallback"), slot = $("oc-wallet-slot");
+    if (mobile) { if (fb.previousElementSibling !== slot) slot.parentNode.insertBefore(fb, slot.nextSibling); }
+    else if (fb.nextElementSibling !== slot) slot.parentNode.insertBefore(fb, slot);
     renderTerms(o.refund_terms || (opts && opts.terms));
     expiry(o, opts);
     // Move the connected-wallet card into this panel and load this order into it.
@@ -254,7 +266,7 @@
       $("oc-wallet-slot").appendChild(wp);
       wp.classList.add("wp-server");
       window.SWLWalletPay.loadOrder(o.solana_pay_url, opts && opts.quoted ? o.product : null);
-      $("oc-fallback").open = false;
+      fb.open = !mobile;
     } else {
       $("oc-fallback").open = true;    // no wallet flow on this page: the QR is the way to pay
     }
