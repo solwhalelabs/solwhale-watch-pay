@@ -57,8 +57,8 @@ t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
   assert.ok(lines.length >= 1, "support@ is present");
   for (const l of lines) {
     const inLd = l.includes("application/ld+json") || l.includes('"email":"support@solwhalelabs.com"');
-    // Phase A: the approved refund line names support@, so refund lines may name it.
-    assert.ok(inLd || l.includes("Questions?") || /refund/i.test(l), "support@ only in a 'Questions?' line, a refund line or JSON-LD: " + l.slice(0, 120));
+    const inRefund = l.replace(/<[^>]+>/g, "").includes("Refund requests are reviewed case by case at support@solwhalelabs.com");   // the approved refund line (tags removed: the address is a mailto link)
+    assert.ok(inLd || inRefund || l.includes("Questions?"), "support@ only in a 'Questions?' line, the approved refund line or JSON-LD: " + l.slice(0, 120));
   }
   assert.ok(!/\bpublic\b/i.test(html.replace(/public_api/g, "")), "no 'public' wording");
   assert.ok(!/Token Safety/i.test(html));

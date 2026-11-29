@@ -186,6 +186,9 @@
       if (seq !== connectSeq) return;   // a newer attempt (Retry) owns the message now
       if (!C.isPubkey(a.address)) throw new Error("the wallet returned an invalid address");
       sel = x; account = a; renderState(); msg("Connected " + short(a.address) + ". Nothing is sent until you press Pay and approve it in your wallet.", "ok");
+      // Show the same wallet as connected in the shared header (the wallet already approved this site, so it
+      // answers without a new prompt). The header's swl:wallet event then hands it back to adopt().
+      if (x.kind === "standard" && window.SWLWallet && window.SWLWallet.connect && !window.SWLWallet.getAddress()) { try { window.SWLWallet.connect(x.name).catch(function () {}); } catch (_) {} }
     }).catch(function (e) {
       clearTimeout(timer);
       if (seq !== connectSeq) return;

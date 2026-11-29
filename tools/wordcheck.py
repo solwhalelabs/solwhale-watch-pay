@@ -32,6 +32,8 @@ SKIP_PATHS = [
 
 
 COPY_WORDS = re.compile(r"\b(safe|safety|safely|profits?|profitable|audit(?:s|ed|ing|ors?)?|insider|verified|unverified|beta|mainnet-beta)\b", re.I)
+# The exact Contract Check line is required wording; its 'audit' is not a claim. Removed before the copy tier runs.
+COPY_EXEMPT = ["Written by our AI review system, not an independent audit firm."]
 COPY_KEYS = {"name", "summary", "description", "refund_policy", "refund_terms", "delivery_instructions", "disclaimer", "note", "notes"}
 
 
@@ -59,6 +61,8 @@ def copy_hits(rel, src):
     out = []
     if rel.endswith(".html"):
         text = re.sub(r"\s+", " ", visible_text(src))
+        for ex in COPY_EXEMPT:
+            text = text.replace(ex, " ")
         for m in COPY_WORDS.finditer(text):
             out.append("%s: copy word '%s' in: ...%s..." % (rel, m.group(0), text[max(0, m.start() - 60):m.end() + 40].strip()))
     elif rel.endswith(".json"):
@@ -67,6 +71,8 @@ def copy_hits(rel, src):
         except ValueError:
             return out
         for k, s in copy_strings(data):
+            for ex in COPY_EXEMPT:
+                s = s.replace(ex, " ")
             for m in COPY_WORDS.finditer(s):
                 out.append("%s: copy word '%s' in %s: %s" % (rel, m.group(0), k, s[:140]))
     return out
