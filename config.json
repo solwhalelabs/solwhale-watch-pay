@@ -31,7 +31,7 @@
     {
       "id": "token_report",
       "name": "Token due-diligence report",
-      "description": "A one-off report on a single token mint. It lists risk flags from on-chain data — mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. It can take longer than a wallet report, up to about 12 hours. The report also lists what was not checked, including LP locks and honeypot tests.",
+      "description": "A one-off report on a single token mint. It lists risk flags from on-chain data — mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. Flags are not a rating of the token: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. It can take longer than a wallet report, up to about 12 hours. The report also lists what was not checked, including LP locks and honeypot tests.",
       "access_days": null,
       "needs_subject": "token",
       "needs_email": true,

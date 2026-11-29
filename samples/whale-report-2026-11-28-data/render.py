@@ -52,8 +52,8 @@ P.append("<h1>Solana whale sample report: %s</h1>" % e(WIN))
 P.append("<p>Window: <b>%s</b> (23 hours) | Whale threshold: <b>%s</b> per single swap or transfer | Generated: %s | "
          "Data: GeckoTerminal (swaps), Solana RPC (exchange wallets, block sample, slot times), CoinGecko (SOL/USD), Solscan (wallet labels) | Credit: SolWhale Labs</p>"
          % (e(WIN), usd(R["threshold_usd"]), e(t(M["report_generated_at"]))))
-P.append("<blockquote>Informational analysis of on-chain data. Not financial, investment, legal or tax advice. No profit is promised or implied, and nothing here says any token or wallet is safe. "
-         "Data may be incomplete or wrong; verify independently before acting. The window was fixed before the data was pulled. The $50,000 threshold was chosen after a first look (see Method). Within the pools and wallets covered, every event that met the rule is listed.</blockquote>")
+P.append("<blockquote>Informational analysis of Solana on-chain data. Nothing here promises a return or says any token or wallet is low-risk. "
+         "Data may be incomplete or wrong; check it yourself before acting. The window was fixed before the data was pulled. The $50,000 threshold was chosen after a first look (see Method). Within the pools and wallets covered, every event that met the rule is listed.</blockquote>")
 
 # headline
 P.append("<h2>Headline numbers</h2><div class=scroll><table><tr><th>Figure</th><th class=n>Value</th><th>Source and window</th></tr>")

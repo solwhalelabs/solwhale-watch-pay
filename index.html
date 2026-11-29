@@ -78,11 +78,11 @@
       <div class="section-head">
         <span class="kicker">What you get</span>
         <h2>Three ways to use SolWhale Watch</h2>
-        <p>You pay with a plain USDC transfer on Solana mainnet-beta. Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
+        <p>You pay with a plain USDC transfer on Solana mainnet. Connect only to pay. We never ask for approvals or your recovery phrase, and you approve every payment in your wallet.</p>
       </div>
       <ul class="grid grid-3" role="list">
         <li class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16.5 15.5h2"/></svg></span><h3>Wallet report</h3><p>A one-off wallet intelligence report for one Solana address (5 USDC).</p></div></li>
-        <li class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8.5 11h5M11 8.5v5"/></svg></span><h3>Token report</h3><p>A one-off token due-diligence report, from on-chain data only, that lists risk flags, not a safety rating (3 USDC).</p></div></li>
+        <li class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8.5 11h5M11 8.5v5"/></svg></span><h3>Token report</h3><p>A one-off token due-diligence report, from on-chain data only, that lists risk flags for you to weigh (3 USDC).</p></div></li>
         <li class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 14c2.5-4 4.5-4 6 0s3.5 4 6 0 3.5-4 6 0"/><path d="M3 19c2.5-4 4.5-4 6 0s3.5 4 6 0 3.5-4 6 0"/></svg></span><h3>Whale alerts</h3><p>30 days of sampled whale-movement alerts (9 USDC), with no auto-renew: one email digest per day, sent by email.</p></div></li>
       </ul>
     </div>
@@ -108,7 +108,7 @@
         <article class="card product">
           <div class="card-body">
             <div class="product-head"><h3>Token due-diligence report</h3><p class="amount">3<small>USDC</small></p></div>
-            <p>A one-off report on a single token mint, from on-chain data only. It lists risk flags from on-chain Solana data: mint and freeze authority, selected Token-2022 extensions, holder concentration among the 20 largest accounts, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate.</p>
+            <p>A one-off report on a single token mint, from on-chain data only. It lists risk flags from on-chain Solana data: mint and freeze authority, selected Token-2022 extensions, holder concentration among the 20 largest accounts, age, and large holder moves. Flags are not a rating of the token: a token with no flags can still be a scam, and a flagged token can still be legitimate.</p>
             <p class="delivery"><strong>What's delivered and how:</strong> a Markdown file and a self-contained HTML report, sent by email after payment is confirmed (as an attachment or a file link). A token report can take longer than a wallet report, up to about 12 hours. Enter the token address in the order form. The report also lists what was not checked, including LP locks and honeypot tests.</p>
           </div>
         </article>
@@ -143,27 +143,27 @@
           <li><strong>Top tokens held</strong> — token name, mint, amount, price (or n/a), USD value (or n/a), and share of the priced total. SOL is valued from Raydium SOL/USDC pool reserves, USDC/USDT/PYUSD are assumed at a $1 peg, and other tokens are left unpriced.</li>
           <li><strong>Large movements in the analysed window</strong> — movements worth at least $1,000, or at least 10 SOL when SOL cannot be priced. Columns: time, direction, asset, amount, USD (or n/a), counterparty, transaction link. Counterparty means the account with the largest opposite-sign balance change, which can be a pool or fee account.</li>
           <li><strong>Top counterparties</strong> — transaction counts, in/out, SOL moved, and priced USD moved. The report states that an address here is not evidence of a relationship.</li>
-          <li><strong>Flows and PnL (where data allows)</strong> — SOL received, sent and net in the window (the net figure includes swaps, so it is not profit). Realized PnL is computed only for swaps of a single token against USDC, USDT or PYUSD in the window, using average cost and a $1 stable peg. Swaps against SOL, multi-token swaps, airdrops and transfers are not valued and are counted as skipped. Unrealized PnL and full-history PnL are not computed.</li>
+          <li><strong>Flows and PnL (where data allows)</strong> — SOL received, sent and net in the window (the net figure includes swaps, so it is not a gain figure). Realized PnL is computed only for swaps of a single token against USDC, USDT or PYUSD in the window, using average cost and a $1 stable peg. Swaps against SOL, multi-token swaps, airdrops and transfers are not valued and are counted as skipped. Unrealized PnL and full-history PnL are not computed.</li>
           <li><strong>Data sources and limits</strong> — price-source notes, the signature/transaction window, and a list of what was not checked (identity, other chains, NFTs, staking or DeFi positions, closed token accounts).</li>
         </ol>
         <p class="muted small">Default generator window: up to 100 signatures requested and 60 transactions analysed in detail.</p>
       </div></article>
       <article class="card sample-card"><div class="card-body">
         <h3>Token due-diligence report</h3>
-        <p class="muted small">Sold token reports use on-chain data only. Title: "Token due-diligence report" plus the mint (shortened). Header: mint, generation time, and the Solana RPC data source used. A notice states that the flags are not a safety rating.</p>
+        <p class="muted small">Sold token reports use on-chain data only. Title: "Token due-diligence report" plus the mint (shortened). Header: mint, generation time, and the Solana RPC data source used. A notice states that the flags are not a rating of the token.</p>
         <ol class="compact">
-          <li><strong>Risk flags</strong> — level, code and text from on-chain data only. The report never issues a pass/fail safety verdict.</li>
+          <li><strong>Risk flags</strong> — level, code and text from on-chain data only. The report never issues a pass/fail verdict.</li>
           <li><strong>Mint facts (on-chain)</strong> — token program, decimals, supply, mint authority, freeze authority, and selected Token-2022 extensions.</li>
           <li><strong>Holder concentration</strong> — from the 20 largest token accounts only (an RPC limit), plus a table of top owners with type (wallet vs program/PDA).</li>
           <li><strong>Age</strong> — earliest on-chain activity seen for the mint.</li>
           <li><strong>Large moves by top holders</strong> — recent transfers of at least 0.1% of supply on the token accounts of the five largest non-program holders (last eight transactions each): time, holder, token change, percent of supply, transaction link.</li>
-          <li><strong>What was NOT checked</strong> — including listed liquidity, pairs, FDV and volume; whether LP tokens are burned or locked; honeypot/sell simulation; metadata mutability; connected-wallet or wash-trading clustering; off-chain team, website or audit factors; holders beyond the 20 largest accounts; historical price or liquidity manipulation.</li>
+          <li><strong>What was NOT checked</strong> — including listed liquidity, pairs, FDV and volume; whether LP tokens are burned or locked; honeypot/sell simulation; metadata mutability; connected-wallet or wash-trading clustering; off-chain team, website or code-review factors; holders beyond the 20 largest accounts; historical price or liquidity manipulation.</li>
           <li><strong>Sources</strong> — Solana RPC only, for sold reports. Any extra operator-only source is labelled and is not for sale.</li>
         </ol>
       </div></article>
     
       </div>
-      <p class="muted small">This is a format description, not a live excerpt. No live USD figures are reproduced here. Each paid report is written as a Markdown file and a self-contained HTML page (no external assets). Both include this disclaimer: informational analysis of on-chain data; not financial, investment, legal or tax advice; no profit promised or implied; nothing says a token or wallet is safe; data may be incomplete or wrong; verify independently before acting.</p>
+      <p class="muted small">This is a format description, not a live excerpt. No live USD figures are reproduced here. Each paid report is written as a Markdown file and a self-contained HTML page (no external assets). Both include a short notice: the report is informational analysis of on-chain data, the data may be incomplete or wrong, and you should check it yourself before acting.</p>
       <p class="muted small">Sold reports use on-chain data only. SOL is valued from Raydium SOL/USDC pool reserves, and USDC, USDT and PYUSD are assumed at a $1 peg. Other tokens are left unpriced. Sold reports do not include third-party market marks or listed-liquidity figures.</p>
     </div>
   </section>
@@ -269,7 +269,7 @@
     </details>
     <details>
       <summary>Which network and token should I use?</summary>
-      <p>Solana mainnet-beta only. Pay in official native Solana USDC. Do not send USDC from Ethereum or any other chain, and do not use Solana devnet or testnet. SOL checkout is not available right now.</p>
+      <p>Solana mainnet only. Pay in official native Solana USDC. Do not send USDC from Ethereum or any other chain, and do not use Solana devnet or testnet. SOL checkout is not available right now.</p>
     </details>
     <details>
       <summary>What if I send on the wrong network, or without the memo?</summary>
@@ -285,7 +285,7 @@
     </details>
     <details>
       <summary>What do the reports not cover?</summary>
-      <p>They are informational. Token reports are not a safety rating and do not check LP locks, honeypots or team identity. Wallet realized PnL covers only single-token swaps against those stables in the scanned window. Whale alerts sample recent finalized blocks; they are not a full or real-time feed. Nothing here is a complete indexer.</p>
+      <p>They are informational. Token reports are not a rating of the token and do not check LP locks, honeypots or team identity. Wallet realized PnL covers only single-token swaps against those stables in the scanned window. Whale alerts sample recent finalized blocks; they are not a full or real-time feed. Nothing here is a complete indexer.</p>
     </details>
     <details>
       <summary>What is the refund and cancellation policy?</summary>
