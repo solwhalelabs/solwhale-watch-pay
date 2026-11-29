@@ -7,7 +7,7 @@ declared, at least `confirmations` blocks deep, and the transaction hash never s
 Anything else (other amount, other token, other recipient) is never auto-matched; stray transfers to the
 Sales address are logged for the operator.
 
-RPC: free public endpoints in order (PublicNode, then mainnet.base.org). Each endpoint's chain ID is checked
+RPC: free endpoints in order (PublicNode, then mainnet.base.org). Each endpoint's chain ID is checked
 (8453) before it is used. When two endpoints answer for a receipt, they must agree.
 """
 import json
