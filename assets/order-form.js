@@ -1,5 +1,6 @@
 /*! SolWhale online checkout v1.0.0 (MIT, SolWhale Labs). No CDN. The only third-party code is Cloudflare's
- * Turnstile bot check, loaded by turnstile.js once a site key is set in config.json.
+ * Turnstile bot check, loaded by turnstile.js once a site key is set in config.json, and the Solana Pay
+ * library (@solana/pay encodeURL + createQR), vendored as assets/solana-pay.js and served from this site.
  *
  * Order online: the page sends the product, the target address and a delivery email to the order
  * service (api.solwhalelabs.com). The service, not this page, sets the order ID, the amount, the
@@ -16,6 +17,18 @@
   "use strict";
   var mount = document.getElementById("swl-checkout");
   if (!mount) return;
+  // Vendored Solana Pay library (assets/solana-pay.js), loaded from the same folder as this script so the
+  // Watch page and the Contract Check page both find it. If it does not load, qrcode.js draws the QR.
+  var ME = document.currentScript && document.currentScript.src;
+  var spLoad = new Promise(function (res) {
+    if (window.SWLSolanaPay) return res(window.SWLSolanaPay);
+    if (!ME) return res(null);
+    var s = document.createElement("script");
+    s.src = ME.replace(/[^\/]*$/, "") + "solana-pay.js";
+    s.onload = function () { res(window.SWLSolanaPay || null); };
+    s.onerror = function () { res(null); };
+    document.head.appendChild(s);
+  });
   var C = window.SWLPayCore;
   var SALES = "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H";
   var USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -144,13 +157,46 @@
     d.appendChild(ul); box.appendChild(d);
   }
 
-  function showQR(url) {
-    var q = $("oc-qr"); q.textContent = "";
+  // Solana Pay link + QR for this order. The page builds the link itself with @solana/pay encodeURL from
+  // the checked order fields, then compares it with the service's solana_pay_url. The service's link is
+  // what the QR and buttons always carry (the service and the order email use it); data-sp records
+  // the comparison: "exact", "same-fields" (same values, different escaping) or "differs".
+  function spFields(o) {
+    var f = { recipient: o.recipient, amount: Number(o.amount), reference: o.reference,
+              label: "SolWhale Labs", message: o.product && o.product.name, memo: o.order_id };
+    if (o.currency === "USDC") f.splToken = o.spl_token;
+    return f;
+  }
+  function spParams(u) {
+    var i = u.indexOf("?"), out = [u.slice(0, i < 0 ? u.length : i)];
+    if (i >= 0) u.slice(i + 1).split("&").forEach(function (kv) {
+      var j = kv.indexOf("="); out.push(kv.slice(0, j) + "=" + decodeURIComponent(kv.slice(j + 1).replace(/\+/g, "%20")));
+    });
+    return out.join("\n");
+  }
+  function spCompare(o, SP) {
     try {
-      var qr = qrcode(0, "M"); qr.addData(url); qr.make();
-      q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); // generated locally from the checked link
-    } catch (e) { q.textContent = "QR unavailable; use the button below."; }
+      var mine = String(SP.encodeURL(spFields(o)));
+      if (mine === o.solana_pay_url) return "exact";
+      return spParams(mine) === spParams(o.solana_pay_url) ? "same-fields" : "differs";
+    } catch (e) { return "differs"; }
+  }
+  function showQR(o) {
+    var url = o.solana_pay_url, q = $("oc-qr"), seq = (showQR.seq = (showQR.seq || 0) + 1);
+    q.textContent = ""; q.removeAttribute("data-sp");
     $("oc-link").href = url;
+    function fallback() {
+      try {
+        var qr = qrcode(0, "M"); qr.addData(url); qr.make();
+        q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); // generated locally from the checked link
+      } catch (e) { q.textContent = "QR unavailable; use the button below."; }
+    }
+    return spLoad.then(function (SP) {
+      if (seq !== showQR.seq) return;
+      if (!SP) { q.setAttribute("data-sp", "no-lib"); return fallback(); }
+      q.setAttribute("data-sp", spCompare(o, SP));
+      try { q.textContent = ""; SP.createQR(url, 256).append(q); } catch (e) { fallback(); }
+    });
   }
 
   function expiry(o, opts) {
@@ -199,7 +245,7 @@
     txt($("oc-quote"), o.currency === "SOL" && o.quote ? "(" + o.product.usdc + " USDC at about $" + Number(o.quote.sol_usd).toFixed(2) + "/SOL)" : "");
     txt($("oc-to"), o.recipient);
     txt($("oc-ref"), o.reference);
-    showQR(o.solana_pay_url);
+    showQR(o);
     renderTerms(o.refund_terms || (opts && opts.terms));
     expiry(o, opts);
     // Move the connected-wallet card into this panel and load this order into it.
