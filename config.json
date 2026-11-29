@@ -4,10 +4,10 @@
   "product": {
     "name": "SolWhale Watch",
     "headline": "Get a SolWhale Watch report",
-    "summary": "A one-off report on a Solana wallet or token, built from on-chain data. Connect only to pay. You approve every payment in your wallet. It samples on-chain activity; it is not a full history of the chain.",
+    "summary": "A written report on one Solana wallet or token, built from on-chain data and sent by email. Fixed prices in USDC, and you approve the payment in your own wallet.",
     "source_url": "https://github.com/solwhalelabs/solwhale-watch-pay",
-    "contact": "hello@solwhalelabs.com",
-    "refund_policy": "No cash refunds. Overpayments are credited as extra reports or alert time. A verified order not delivered within 24h is delivered or credited. Late payments are reviewed by hand. Refund requests are reviewed, with no promise of a refund."
+    "contact": "support@solwhalelabs.com",
+    "refund_policy": "Refund requests go to support@solwhalelabs.com. Each one is reviewed case by case. Overpayments are handled the same way."
   },
   "cluster": "mainnet-beta",
   "recipient": "EswD7FenHrwKLHpfNkEXZctd1Luz5yLKEsUjFv1TCA4H",
@@ -31,7 +31,7 @@
     {
       "id": "token_report",
       "name": "Token due-diligence report",
-      "description": "A one-off report on a single token mint. It lists risk flags from on-chain data \u2014 mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. The report also lists what was not checked, including LP locks and honeypot tests.",
+      "description": "A one-off report on a single token mint. It lists risk flags from on-chain data — mint and freeze authority, selected Token-2022 extensions, holder concentration, age, and large holder moves. This is not a safety rating: a token with no flags can still be a scam, and a flagged token can still be legitimate. Delivered as a Markdown file and a self-contained HTML report, by email after payment is confirmed. The report also lists what was not checked, including LP locks and honeypot tests.",
       "access_days": null,
       "needs_subject": "token",
       "needs_email": true,
@@ -75,7 +75,7 @@
       ]
     }
   ],
-  "delivery_instructions": "Reports are emailed by the team from the email templates, with a reply within 24 hours, as an attachment or a file link. Payment emails give an order ID, a Solana Pay link and the exact amount (no QR code). Alerts are one email digest per day, sent by the team (email only).",
+  "delivery_instructions": "Reports are sent by email as an attachment or a file link. Whale alerts are one email digest per day.",
   "api_base": "",
   "turnstile_sitekey": "0x4AAAAAAGXrz6JsAL2CJ2zI",
   "evm": {

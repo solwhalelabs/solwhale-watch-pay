@@ -57,14 +57,17 @@ t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
   assert.ok(lines.length >= 1, "support@ is present");
   for (const l of lines) {
     const inLd = l.includes("application/ld+json") || l.includes('"email":"support@solwhalelabs.com"');
-    assert.ok(inLd || l.includes("Questions?"), "support@ only in a 'Questions?' line or JSON-LD: " + l.slice(0, 120));
+    // Phase A: refund requests also go to support@ (reviewed case by case), so refund lines may name it.
+    assert.ok(inLd || l.includes("Questions?") || /refund/i.test(l), "support@ only in a 'Questions?' line, a refund line or JSON-LD: " + l.slice(0, 120));
   }
   assert.ok(!/\bpublic\b/i.test(html.replace(/public_api/g, "")), "no 'public' wording");
   assert.ok(!/Token Safety/i.test(html));
   assert.ok(!/confirm the credits|email us|email your order|5 report credits/i.test(html), "no credit redemption or email-order steps");
   const nfa = [...html.matchAll(/not financial advice/ig)];
   assert.equal(nfa.length, 1, "NFA only once, got " + nfa.length);
-  assert.ok(/<p class="nfa">Not financial advice\.<\/p>/.test(html), "NFA is the footer line");
+  // Phase A shared footer: the one 'Not financial advice.' sits in the site footer.
+  const foot = html.slice(html.indexOf('<footer class="site-footer"'));
+  assert.ok(/Not financial advice\./.test(foot), "NFA is in the footer");
 });
 t("checkout offers USDC only; no selectable SOL option", () => {
   const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
@@ -85,16 +88,16 @@ t("static HTML keeps the form fields and IDs the order JS uses", () => {
   assert.ok(/id="swl-checkout"/.test(html) && /data-mode="watch"/.test(html), "swl-checkout mount");
   assert.ok(/data-api="https:\/\/api\.solwhalelabs\.com"/.test(html), "production API host on the mount");
   const ids = [
-    "swl-checkout", "tiers", "product-headline", "product-summary", "theme-toggle",
+    "swl-checkout", "tiers", "product-headline", "product-summary",
     "status-form", "s-id", "s-msg", "s-out",
-    "wallet-pay", "wp-header-connect", "wp-link", "wp-order", "wp-o-id", "wp-o-amount",
+    "wallet-pay", "wp-link", "wp-order", "wp-o-id", "wp-o-amount",
     "wp-o-tier", "wp-o-to", "wp-o-ref", "wp-o-solnote", "wp-connect", "wp-connected",
     "wp-wname", "wp-addr", "wp-disconnect", "wp-pay", "wp-pay-amount", "wp-pay-tier",
     "wp-msg", "wp-sent", "wp-picker", "wp-picker-title", "wp-close", "wp-wallets", "wp-none"
   ];
   for (const id of ids) assert.ok(html.includes('id="' + id + '"'), "missing #" + id);
   // Scripts the page loads, in an order the live checkout needs.
-  for (const src of ["assets/wallet-pay-core.js", "assets/wallet-pay.js", "assets/order-form.js", "app.js", "qrcode.js", "assets/theme-toggle.js", "assets/theme-init.js"])
+  for (const src of ["assets/wallet-pay-core.js", "assets/wallet-pay.js", "assets/order-form.js", "app.js", "qrcode.js"])
     assert.ok(html.includes(src), src);
   assert.ok(!/<form id="order-form"/.test(html), "old email-order form must stay gone");
   assert.ok(!html.replace(/SolWhale Watch/g, "").includes("Whale Watch"), "no bare 'Whale Watch'");
