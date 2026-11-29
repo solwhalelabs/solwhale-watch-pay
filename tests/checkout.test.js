@@ -48,7 +48,11 @@ t("checkout script: email never in the link; card slot hidden; no storage", () =
   assert.ok(!/coming soon/i.test(js));
 });
 t("v4 page: no email-order steps; email only as 'Questions? support@'", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  let html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  // audit-10 P1-2: the shared site footer carries hello@ in its Follow column; the page itself names support@ only.
+  const foot0 = html.slice(html.indexOf('<footer class="site-footer"'));
+  assert.ok(foot0.includes('<p class="footer-note">Email: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>'), "footer email line");
+  html = html.replace('<p class="footer-note">Email: <a href="mailto:hello@solwhalelabs.com">hello@solwhalelabs.com</a></p>', "");
   for (const bad of [/email your order/i, /order email/i, /email to order/i, /reply to the order/i, /hello@solwhalelabs\.com/, /<form id="order-form"/])
     assert.ok(!bad.test(html), String(bad));
   const mails = html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) || [];

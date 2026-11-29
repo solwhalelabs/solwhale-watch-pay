@@ -20,9 +20,37 @@ test("pages say SolWhale reports, never SolWhale Watch report(s)", () => {
   assert.strictEqual(JSON.parse(read("config.json")).product.headline, "Get a SolWhale report");
 });
 
-test("What a report contains ends with Order a report / See sample reports", () => {
+test("audit-10 P1-8: order page is cards, form, then collapsed FAQ; report contents live on samples/", () => {
   const idx = read("index.html");
-  const s = idx.indexOf('<section id="sample"'), e = idx.indexOf("</section>", s);
-  const sec = idx.slice(s, e);
-  assert.ok(sec.includes('<a class="btn btn-primary" href="#how-to-pay">Order a report</a> <a class="btn btn-secondary" href="/solwhale-watch-pay/samples/">See sample reports</a>'));
+  const at = (k) => { const i = idx.indexOf(k); assert.ok(i > 0, k); return i; };
+  assert.ok(at('id="products"') < at('id="swl-checkout"') && at('id="swl-checkout"') < at('id="faq"'), "cards, form, FAQ");
+  assert.ok(!idx.includes('id="sample"') && !idx.includes("What a report contains</h2>"));
+  const main = idx.slice(idx.indexOf('<main id="main">'), idx.indexOf("</main>"));
+  assert.ok(!main.includes("EswD7Fen"), "receiving address only appears in the checkout at the payment step");
+  for (const jargon of ["Markdown", "PnL", "stable peg", "heuristic", "finalized blocks", "SOL checkout is not available"])
+    assert.ok(!main.includes(jargon), jargon);
+  assert.ok(main.includes("Your report arrives by email, ready to read on your phone."));
+  const faq = main.slice(main.indexOf('id="faq"'));
+  assert.strictEqual((faq.match(/<details>/g) || []).length, (faq.match(/<summary>/g) || []).length);
+  assert.ok(!/<details open/.test(main), "FAQ collapsed");
+  const sam = read("samples/index.html");
+  assert.ok(sam.includes('<h2 id="contents-title">What a report contains</h2>'));
+  assert.ok(idx.includes('href="/solwhale-watch-pay/samples/#contents"'));
+  for (const f of ["samples/index.html", "samples/token-4k3Dyjzv.html", "samples/wallet-DWo8SNtd.html", "samples/whale-report-2026-11-28.html"])
+    assert.ok(!/demonstration/i.test(read(f)), f + " has no demonstration line");
+  for (const f of ["samples/token-4k3Dyjzv.html", "samples/wallet-DWo8SNtd.html", "samples/whale-report-2026-11-28.html"])
+    assert.ok(/<p class="report-banner">Sample report\. Data as of /.test(read(f)), f + " Sample report tag");
+});
+
+test("audit-10 meta: social tags and per-page share image on every page", () => {
+  for (const f of ["index.html", "samples/index.html", "samples/token-4k3Dyjzv.html", "samples/wallet-DWo8SNtd.html", "samples/whale-report-2026-11-28.html"]) {
+    const html = read(f);
+    assert.ok(html.includes('<meta name="twitter:site" content="@sks1578">'), f);
+    assert.ok(html.includes('<meta name="twitter:creator" content="@sks1578">'), f);
+    assert.ok(/<meta property="og:image" content="https:\/\/solwhalelabs\.com\/assets\/og\/(order|reports)\.png">/.test(html), f);
+    assert.ok(/<meta name="twitter:image:alt" content="[^"]{20,}">/.test(html), f);
+    assert.ok(html.includes("https://www.reddit.com/user/SolWhaleLabs/"), f);
+    const title = /<title>([^<]+)<\/title>/.exec(html)[1];
+    assert.ok(title.length <= 62, f + " title " + title.length);
+  }
 });
