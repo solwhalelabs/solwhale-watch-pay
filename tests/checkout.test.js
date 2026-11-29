@@ -124,12 +124,14 @@ function tsEnv(config, { blockScript = false } = {}) {
 (async () => {
   const run = async (name, fn) => { try { await fn(); n++; console.log("ok   " + name); } catch (e) { console.log("FAIL " + name + ": " + e.message); process.exitCode = 1; } };
   const KEY = "0x4AAAAAAATESTKEYONLY";
-  await run("turnstile: the shipped config has only a placeholder site key, which loads nothing", async () => {
-    assert.strictEqual(SHIPPED.turnstile_sitekey, "REPLACE_WITH_TURNSTILE_SITEKEY");
+  await run("turnstile: the shipped config has the live public site key, and it mounts the widget", async () => {
+    assert.strictEqual(SHIPPED.turnstile_sitekey, "0x4AAAAAAGXrz6JsAL2CJ2zI");
     const e = tsEnv(SHIPPED);
-    assert.strictEqual(await e.T.mount(e.box), false);
-    assert.strictEqual(e.head.children.length, 0, "no Cloudflare script without a real key");
-    assert.strictEqual(e.box.hidden, true); assert.strictEqual(e.T.pending(e.f), false);
+    assert.strictEqual(await e.T.mount(e.box), true);
+    assert.strictEqual(e.calls.render[0].sitekey, "0x4AAAAAAGXrz6JsAL2CJ2zI");
+    const p = tsEnv({ turnstile_sitekey: "REPLACE_WITH_TURNSTILE_SITEKEY" });
+    assert.strictEqual(await p.T.mount(p.box), false, "the placeholder still loads nothing");
+    assert.strictEqual(p.head.children.length, 0); assert.strictEqual(p.box.hidden, true);
   });
   await run("turnstile: a real key loads Cloudflare's script once, renders the widget and waits for a token", async () => {
     const e = tsEnv({ turnstile_sitekey: KEY });
