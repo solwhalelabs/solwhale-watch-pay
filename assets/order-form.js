@@ -198,7 +198,11 @@
       if (seq !== showQR.seq) return;
       if (!SP) { q.setAttribute("data-sp", "no-lib"); return fallback(); }
       q.setAttribute("data-sp", spCompare(o, SP));
-      try { q.textContent = ""; SP.createQR(url, 256).append(q); } catch (e) { fallback(); }
+      try {
+        q.textContent = ""; SP.createQR(url, 256).append(q);
+        // The library's SVG has a fixed 256px size and no viewBox; add one so it scales to the QR box instead of being cut off.
+        var svg = q.querySelector("svg"); if (svg && !svg.getAttribute("viewBox")) svg.setAttribute("viewBox", "0 0 256 256");
+      } catch (e) { fallback(); }
     });
   }
 
