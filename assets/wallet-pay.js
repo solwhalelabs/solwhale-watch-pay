@@ -23,7 +23,10 @@
   var EVM_PAY_ENABLED = false;
 
   var RPCS = {
-    "mainnet-beta": ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+    // api.mainnet-beta.solana.com answers 403 "Access forbidden" to browser requests (any Origin header),
+    // so it is not listed. Tested 29 Nov 2026 with an Origin header: no other keyless endpoint answered
+    // getMultipleAccounts, getLatestBlockhash and getSignatureStatuses, so PublicNode is the only one.
+    "mainnet-beta": ["https://solana-rpc.publicnode.com"],
     "devnet": ["https://api.devnet.solana.com"]
   };
 
