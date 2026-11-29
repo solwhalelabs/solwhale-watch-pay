@@ -175,7 +175,8 @@
       $("wp-o-amount").textContent = req.amount + " " + req.currency;
       $("wp-o-to").textContent = req.recipient;
       $("wp-o-ref").textContent = req.reference || "(none; matched by the order-ID memo)";
-      $("wp-o-solnote").hidden = req.currency !== "SOL" || req.server;
+      var solNote = $("wp-o-solnote");   // not every page has this note (Contract Check does not)
+      if (solNote) solNote.hidden = req.currency !== "SOL" || req.server;
       $("wp-order").hidden = false;
       msg(paidOrders[req.orderId] ? "A payment for this order was already sent from this page." : "");
       if (req.currency === "SOL") checkSolPrice();
