@@ -166,7 +166,7 @@ def keygen(path):
 
 
 def approve_quote(store, rid, seed, now=None, base_url="https://solwhalelabs.com/contract-check/"):
-    """After CEO's approval (relayed by the Team Manager): sign the quote, move to quote_ready, and
+    """After CEO's approval (relayed by the team): sign the quote, move to quote_ready, and
     return the customer link. The code maps to a fixed USDC amount that the Worker enforces."""
     now = int(now or time.time())
     row = get(store, rid)

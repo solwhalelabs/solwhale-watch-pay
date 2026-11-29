@@ -27,7 +27,7 @@ valid 15 minutes, payment session 24 hours. Matching by reference or order-ID me
     python3 -m solwhale_pay cc-list [--state S]
     python3 -m solwhale_pay cc-state SWP-XXXXXXXX scoping
     python3 -m solwhale_pay cc-quote SWP-XXXXXXXX --usdc 450.00 --delivery "5 days from the clock start" --scope "..."
-    # after CEO approval (relayed by the Team Manager):
+    # after CEO approval (relayed by the team):
     SWP_QUOTE_KEY_FILE=<key file, mode 600> python3 -m solwhale_pay cc-approve SWP-XXXXXXXX
       -> prints https://solwhalelabs.com/contract-check/#quote=q1....  (send it to the customer)
     python3 -m solwhale_pay cc-keygen <path>   # once; give the printed public key to the Worker as QUOTE_PUBKEY
