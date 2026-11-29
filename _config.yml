@@ -1,0 +1,18 @@
+# GitHub Pages (Jekyll) build settings for the SolWhale Watch checkout site (gh-pages, no .nojekyll).
+# Only pages and their assets are published. Build scripts, tests, notes and the sample report's
+# data/scripts folder stay in the repo (linked on GitHub from the sample report) but are not served.
+exclude:
+  - tools
+  - tests
+  - samples/whale-report-2026-11-28-data
+  - "*.py"
+  - "*.md"
+  - "*.written_at"
+  - "test-*.js"
+  - "*.test.js"
+  - package.json
+  - package-lock.json
+  - node_modules
+  - Gemfile
+  - Gemfile.lock
+  - LICENSE
