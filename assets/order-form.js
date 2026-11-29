@@ -89,6 +89,10 @@
     var u = String(o.solana_pay_url || "");
     if (u.indexOf("solana:" + SALES + "?") !== 0 || u.indexOf("memo=" + o.order_id) < 0) throw bad("bad link");
     if (u.indexOf("@") >= 0) throw bad("bad link");
+    // The link itself must carry this order's amount, token and reference (the QR and buttons use it unchanged).
+    var qs = {}; u.slice(u.indexOf("?") + 1).split("&").forEach(function (kv) { var j = kv.indexOf("="); if (j > 0) qs[kv.slice(0, j)] = decodeURIComponent(kv.slice(j + 1).replace(/\+/g, "%20")); });
+    if (qs.memo !== o.order_id || (qs.reference || null) !== (o.reference || null) || Number(qs.amount) !== Number(o.amount)) throw bad("bad link");
+    if (o.currency === "USDC" ? qs["spl-token"] !== USDC_MINT : qs["spl-token"] !== undefined) throw bad("bad link");
     return o;
   }
 
@@ -197,7 +201,8 @@
     return spLoad.then(function (SP) {
       if (seq !== showQR.seq) return;
       if (!SP) { q.setAttribute("data-sp", "no-lib"); return fallback(); }
-      q.setAttribute("data-sp", spCompare(o, SP));
+      var cmp = spCompare(o, SP); q.setAttribute("data-sp", cmp);
+      if (cmp === "differs") { q.textContent = "This payment link did not pass the page check. Do not pay; reload the page or contact support."; $("oc-link").removeAttribute("href"); $("oc-mlink").removeAttribute("href"); return; }
       try {
         q.textContent = ""; SP.createQR(url, 256).append(q);
         // The library's SVG has a fixed 256px size and no viewBox; add one so it scales to the QR box instead of being cut off.
