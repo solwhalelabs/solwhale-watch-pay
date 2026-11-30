@@ -33,7 +33,7 @@ SKIP_PATHS = [
 
 COPY_WORDS = re.compile(r"\b(safe|safety|safely|profits?|profitable|audit(?:s|ed|ing|ors?)?|insider|verified|unverified|beta|mainnet-beta)\b", re.I)
 # The exact Contract Check line is required wording; its 'audit' is not a claim. Removed before the copy tier runs.
-COPY_EXEMPT = ["Written by our AI review system, not an independent audit firm."]
+COPY_EXEMPT = ["Prepared by SolWhale Labs with AI-assisted review. We are not an independent audit firm."]   # r6 (CEO 03:00): the one Contract Check AI line
 COPY_KEYS = {"name", "summary", "description", "refund_policy", "refund_terms", "delivery_instructions", "disclaimer", "note", "notes"}
 
 
