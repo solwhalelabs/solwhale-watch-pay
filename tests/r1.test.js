@@ -69,3 +69,9 @@ test("r5 (REPORT-r4 P2-9): wallet sample in plain words, whale data note", () =>
   const s = read("samples/index.html");
   assert.ok(s.includes("This one-off sample also used open market data (GeckoTerminal, CoinGecko); paid whale alerts read Solana only."));
 });
+
+test("r6 (REPORT-r5 P2-5): Token report card says 'Usually the same day.', like home and /reports/", () => {
+  const h = read("index.html");
+  assert.ok(h.includes("its age and their recent big moves. Usually the same day.</p>"));
+  assert.ok(!h.includes("Usually within 12 hours"));
+});
