@@ -51,8 +51,8 @@ test("audit-10 P1-8: order page is cards, form, then collapsed FAQ; report conte
 test("audit-10 meta: social tags and per-page share image on every page", () => {
   for (const f of ["index.html", "samples/index.html", "samples/token-4k3Dyjzv.html", "samples/wallet-DWo8SNtd.html", "samples/whale-report-2026-11-28.html"]) {
     const html = read(f);
-    assert.ok(html.includes('<meta name="twitter:site" content="@sks1578">'), f);
-    assert.ok(html.includes('<meta name="twitter:creator" content="@sks1578">'), f);
+    assert.ok(html.includes('<meta name="twitter:site" content="@solwhalelabs">'), f);
+    assert.ok(html.includes('<meta name="twitter:creator" content="@solwhalelabs">'), f);
     assert.ok(/<meta property="og:image" content="https:\/\/solwhalelabs\.com\/assets\/og\/(order|reports)\.png">/.test(html), f);
     assert.ok(/<meta name="twitter:image:alt" content="[^"]{20,}">/.test(html), f);
     assert.ok(html.includes("https://www.reddit.com/user/SolWhaleLabs/"), f);
@@ -76,4 +76,13 @@ test("r6 (REPORT-r5 P2-5): Token report card says 'Usually the same day.', like 
   const h = read("index.html");
   assert.ok(h.includes("its age and their recent big moves. Usually the same day.</p>"));
   assert.ok(!h.includes("Usually within 12 hours"));
+});
+
+test("r9 (CEO 09:24): X handle is @solwhalelabs everywhere; the old handle is gone", () => {
+  const old = "sks" + "1578";
+  for (const f of ["index.html", "samples/index.html", "samples/token-4k3Dyjzv.html", "samples/wallet-DWo8SNtd.html", "samples/whale-report-2026-11-28.html"]) {
+    const html = read(f);
+    assert.ok(!html.includes(old), f);
+    assert.ok(html.includes('<a href="https://x.com/solwhalelabs" rel="noopener noreferrer">SolWhale Labs on X</a>'), f);
+  }
 });
