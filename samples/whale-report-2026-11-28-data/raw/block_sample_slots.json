@@ -1,0 +1,125 @@
+{
+ "method": "first non-skipped slot with blockTime >= hour start (getBlockTime bisection), then 60 consecutive slots",
+ "pulled_at": "2026-11-28T20:19:42Z",
+ "slots_in_window": 386955,
+ "slots_per_hour": 60,
+ "starts": [
+  {
+   "block_time_first_slot": 1795813200,
+   "first_slot": 474693113,
+   "hour_utc": "2026-11-27T21:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795816800,
+   "first_slot": 474709849,
+   "hour_utc": "2026-11-27T22:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795820400,
+   "first_slot": 474726566,
+   "hour_utc": "2026-11-27T23:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795824000,
+   "first_slot": 474743355,
+   "hour_utc": "2026-11-28T00:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795827600,
+   "first_slot": 474760175,
+   "hour_utc": "2026-11-28T01:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795831200,
+   "first_slot": 474777005,
+   "hour_utc": "2026-11-28T02:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795834800,
+   "first_slot": 474793740,
+   "hour_utc": "2026-11-28T03:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795838400,
+   "first_slot": 474810544,
+   "hour_utc": "2026-11-28T04:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795842000,
+   "first_slot": 474827281,
+   "hour_utc": "2026-11-28T05:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795845600,
+   "first_slot": 474844093,
+   "hour_utc": "2026-11-28T06:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795849200,
+   "first_slot": 474860872,
+   "hour_utc": "2026-11-28T07:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795852800,
+   "first_slot": 474877669,
+   "hour_utc": "2026-11-28T08:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795856400,
+   "first_slot": 474894507,
+   "hour_utc": "2026-11-28T09:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795860000,
+   "first_slot": 474911295,
+   "hour_utc": "2026-11-28T10:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795863600,
+   "first_slot": 474928152,
+   "hour_utc": "2026-11-28T11:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795867200,
+   "first_slot": 474945063,
+   "hour_utc": "2026-11-28T12:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795870800,
+   "first_slot": 474961997,
+   "hour_utc": "2026-11-28T13:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795874400,
+   "first_slot": 474978903,
+   "hour_utc": "2026-11-28T14:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795878000,
+   "first_slot": 474995793,
+   "hour_utc": "2026-11-28T15:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795881600,
+   "first_slot": 475012629,
+   "hour_utc": "2026-11-28T16:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795885200,
+   "first_slot": 475029494,
+   "hour_utc": "2026-11-28T17:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795888800,
+   "first_slot": 475046381,
+   "hour_utc": "2026-11-28T18:00:00Z"
+  },
+  {
+   "block_time_first_slot": 1795892400,
+   "first_slot": 475063210,
+   "hour_utc": "2026-11-28T19:00:00Z"
+  }
+ ],
+ "window_end_slot": 475080068,
+ "window_first_slot": 474693113
+}

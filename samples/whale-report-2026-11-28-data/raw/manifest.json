@@ -1,0 +1,15 @@
+{
+ "PROTOCOL.md_sha256": "3b103ee4ce8bebc87bde2e76db767563841749573c96c5a898468f26819ef7a0",
+ "config.json_sha256": "3197f0dd3a18bed3c45e548b0a7ae4cc517706fca3f78908ffa2c2fda814992f",
+ "note": "recorded before any event data was pulled",
+ "protocol_sha256": "3b103ee4ce8bebc87bde2e76db767563841749573c96c5a898468f26819ef7a0",
+ "protocol_written_at": "2026-11-28T19:03:23Z",
+ "pulls": {
+  "blocks": "2026-11-28T20:32:19Z",
+  "exchange": "2026-11-28T20:34:50Z",
+  "prices": "2026-11-28T20:18:57Z",
+  "swaps": "2026-11-28T20:18:57Z"
+ },
+ "report_generated_at": "2026-11-28T20:40:57Z",
+ "slots_in_window": 386955
+}

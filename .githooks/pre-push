@@ -1,0 +1,7 @@
+#!/bin/sh
+# Blocks a push when a banned word is in published files. The shared header/footer drift check
+# lives in the hub repo: python3 tools/site.py --check <path to this clone>.
+# Enable once per clone: git config core.hooksPath .githooks
+set -e
+root="$(git rev-parse --show-toplevel)"
+python3 "$root/tools/wordcheck.py" "$root"
