@@ -61,13 +61,15 @@ test("audit-10 meta: social tags and per-page share image on every page", () => 
   }
 });
 
-test("r5 (REPORT-r4 P2-9): wallet sample in plain words, whale data note", () => {
+test("r5 (REPORT-r4 P2-9, CEO 6): wallet sample in plain words, whale data note, YouTube in the footer", () => {
   const w = read("samples/wallet-DWo8SNtd.html");
   assert.ok(w.includes("<title>Wallet report: DWo8SN..QvYS1S | SolWhale Labs</title>"));
   assert.ok(w.includes("gain or loss on simple stablecoin swaps"));
   assert.ok(!/PnL|Wallet intelligence/.test(w));
   const s = read("samples/index.html");
   assert.ok(s.includes("This one-off sample also used open market data (GeckoTerminal, CoinGecko); paid whale alerts read Solana only."));
+  for (const f of ["index.html", "samples/index.html", "samples/token-4k3Dyjzv.html", "samples/wallet-DWo8SNtd.html", "samples/whale-report-2026-11-28.html"])
+    assert.ok(read(f).includes('<a href="https://www.youtube.com/@solwhalelabs" rel="noopener noreferrer">YouTube</a>'), f);
 });
 
 test("r6 (REPORT-r5 P2-5): Token report card says 'Usually the same day.', like home and /reports/", () => {
