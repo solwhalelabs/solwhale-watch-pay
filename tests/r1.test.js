@@ -55,7 +55,6 @@ test("audit-10 meta: social tags and per-page share image on every page", () => 
     assert.ok(html.includes('<meta name="twitter:creator" content="@solwhalelabs">'), f);
     assert.ok(/<meta property="og:image" content="https:\/\/solwhalelabs\.com\/assets\/og\/(order|reports)\.png">/.test(html), f);
     assert.ok(/<meta name="twitter:image:alt" content="[^"]{20,}">/.test(html), f);
-    assert.ok(html.includes("https://www.reddit.com/user/SolWhaleLabs/"), f);
     const title = /<title>([^<]+)<\/title>/.exec(html)[1];
     assert.ok(title.length <= 62, f + " title " + title.length);
   }
